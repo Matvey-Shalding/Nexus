@@ -3,15 +3,13 @@ import logging
 
 from aiogram import Bot, Dispatcher
 
-from .config import Config
+from .config import config
 from .router import router
 
 
 async def main():
 
-    config = Config()
-
-    bot = Bot(str(config.BOT_TOKEN))
+    bot = Bot(config.BOT_API_TOKEN)
 
     dp = Dispatcher()
 

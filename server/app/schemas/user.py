@@ -23,12 +23,13 @@ class UserResponse(BaseModel):
     email: str
 
 
-class UserResponseForTelegram(BaseModel):
-    name: str
-    email: str
-    created_at: datetime
-
-
 class UpdateUserRequest(BaseModel):
     name: str | None = Field(min_length=2, max_length=20)
     email: EmailStr | None = None
+
+
+
+class UserProfile(BaseModel):
+    name: str
+    email: str
+    created_at: datetime

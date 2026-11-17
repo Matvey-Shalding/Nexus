@@ -1,30 +1,14 @@
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 
-from app.models.telegram_account import TelegramAccount
-from app.models.telegram_link import TelegramLink
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.telegram_account import TelegramAccount
+from app.models.telegram_link import TelegramLink
 
-class BotRepository:
-    async def create_link(self, db: AsyncSession, user_id: int, hashed_token: str):
 
-        expires_at: datetime = datetime.now(UTC) + timedelta(minutes=15)
-
-        link_model = TelegramLink(
-            user_id=user_id, token_hash=hashed_token, expires_at=expires_at
-        )
-
-        db.add(link_model)
-
-    async def get_link(self, db: AsyncSession, hashed_link: str) -> TelegramLink | None:
-        res = await db.execute(
-            select(TelegramLink).where(TelegramLink.token_hash == hashed_link)
-        )
-
-        return res.scalar_one_or_none()
-
-    async def connect_telegram(
+class TelegramAccountRepository:
+    async def connect(
         self,
         db: AsyncSession,
         user_id: int,
@@ -43,7 +27,7 @@ class BotRepository:
 
         link.used_at = datetime.now(UTC)
 
-    async def get_account_by_user_id(
+    async def get_by_user_id(
         self, db: AsyncSession, user_id: int
     ) -> TelegramAccount | None:
         res = await db.execute(
@@ -52,7 +36,7 @@ class BotRepository:
 
         return res.scalar_one_or_none()
 
-    async def get_account_by_telegram_user_id(
+    async def get_by_telegram_user_id(
         self, db: AsyncSession, telegram_user_id: int
     ) -> TelegramAccount | None:
         res = (
@@ -71,7 +55,7 @@ class BotRepository:
             delete(TelegramAccount).where(TelegramAccount.user_id == user_id)
         )
 
-    async def delete_account_by_telegram_id(self, db: AsyncSession, telegram_id: int):
+    async def delete_by_telegram_id(self, db: AsyncSession, telegram_id: int):
 
         await db.execute(
             delete(TelegramAccount).where(

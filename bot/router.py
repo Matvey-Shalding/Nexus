@@ -8,6 +8,7 @@ from aiogram.types import CallbackQuery, Message
 from aiogram.utils.formatting import Bold, Text
 
 from .api import API
+from .config import config
 from .keyboard import (
     connected_keyboard,
     inline_not_connected_keyboard,
@@ -24,7 +25,9 @@ API_instance = API()
 
 @router.startup()
 async def on_startup(dispatcher: Dispatcher):
-    client = httpx.AsyncClient()
+    client = httpx.AsyncClient(
+        headers={"bot_id": config.BOT_ID}, base_url=f"{config.API_URL}/bot/"
+    )
 
     dispatcher["client"] = client
 
