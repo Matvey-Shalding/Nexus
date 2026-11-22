@@ -3,8 +3,8 @@ import logging
 
 from aiogram import Bot, Dispatcher
 
-from .config import config
-from .router import router
+from config.settings import config
+from handlers import root_router
 
 
 async def main():
@@ -13,7 +13,7 @@ async def main():
 
     dp = Dispatcher()
 
-    dp.include_router(router)
+    dp.include_router(root_router)
 
     await dp.start_polling(bot)
 

@@ -12,7 +12,5 @@ class Config:
 
     API_URL = str(os.getenv("API_URL"))
 
-    BASE_URL = str(os.getenv("BASE_URL"))
-
 
 config = Config()

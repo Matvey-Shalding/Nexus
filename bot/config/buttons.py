@@ -1,0 +1,12 @@
+class BUTTONS:
+    PROFILE = "👤 Profile"
+    DISCONNECT = "🔌 Disconnect"
+    CONFIRM_DISCONNECT = "Yes, disconnect"
+    CANCEL_DISCONNECT = "Cancel"
+    CONNECTION_LINK = "🔗 Open Nexus to connect"
+    BACK_TO_SETTINGS = "Back to settings"
+    CONNECT = "🔗 Connect Nexus Account"
+    TODAY_TASKS = "📋Today's tasks"
+    ALL_TASKS = "All tasks"
+    NEW_TASK = "New task"
+    SETTINGS = "⚙️ Settings"
