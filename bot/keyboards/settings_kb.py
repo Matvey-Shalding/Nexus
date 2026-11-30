@@ -32,7 +32,7 @@ settings_disconnect_keyboard = InlineKeyboardMarkup(
         ],
         [
             InlineKeyboardButton(
-                text=BUTTONS.CANCEL_DISCONNECT,
+                text=BUTTONS.CANCEL,
                 callback_data=CALLBACKS.BACK_TO_SETTINGS,
             )
         ],

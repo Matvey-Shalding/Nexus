@@ -1,0 +1,146 @@
+from datetime import date, timedelta
+
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+
+from config.buttons import BUTTONS
+from config.callbacks import CALLBACKS, TaskDate, TaskPriority
+from config.priority import PRIORITY
+
+enter_title_kb = InlineKeyboardMarkup(
+    inline_keyboard=[
+        [InlineKeyboardButton(text=BUTTONS.CANCEL, callback_data=CALLBACKS.CANCEL_TASK)]
+    ]
+)
+
+
+def enter_date_kb():
+    today = date.today()
+    tomorrow = today + timedelta(days=1)
+    this_week_end = today + timedelta(days=7 - today.isoweekday())
+    next_week_start = today + timedelta(days=8 - today.isoweekday())
+
+    keyboard_layout = [
+        [
+            InlineKeyboardButton(
+                text=BUTTONS.NO_DATE,
+                callback_data=TaskDate(action=CALLBACKS.TASK_DATE, date=None).pack(),
+            ),
+            InlineKeyboardButton(
+                text=BUTTONS.TODAY,
+                callback_data=TaskDate(
+                    action=CALLBACKS.TASK_DATE, date=today.isoformat()
+                ).pack(),
+            ),
+            InlineKeyboardButton(
+                text=BUTTONS.TOMORROW,
+                callback_data=TaskDate(
+                    action=CALLBACKS.TASK_DATE, date=tomorrow.isoformat()
+                ).pack(),
+            ),
+        ]
+    ]
+
+    if today.isoweekday() < 6:
+        keyboard_layout.append(
+            [
+                InlineKeyboardButton(
+                    text=BUTTONS.THIS_WEEK,
+                    callback_data=TaskDate(
+                        action=CALLBACKS.TASK_DATE, date=this_week_end.isoformat()
+                    ).pack(),
+                ),
+            ]
+        )
+        if today.isoweekday() != 7:
+            keyboard_layout[1].append(
+                InlineKeyboardButton(
+                    text=BUTTONS.NEXT_WEEK,
+                    callback_data=TaskDate(
+                        action=CALLBACKS.TASK_DATE, date=next_week_start.isoformat()
+                    ).pack(),
+                ),
+            )
+    else:
+        keyboard_layout.append(
+            [
+                InlineKeyboardButton(
+                    text=BUTTONS.NEXT_WEEK,
+                    callback_data=TaskDate(
+                        action=CALLBACKS.TASK_DATE, date=next_week_start.isoformat()
+                    ).pack(),
+                ),
+            ]
+        )
+
+    keyboard_layout.append(
+        [
+            InlineKeyboardButton(
+                text=BUTTONS.CANCEL, callback_data=CALLBACKS.CANCEL_TASK
+            ),
+            InlineKeyboardButton(
+                text=BUTTONS.GO_BACK, callback_data=CALLBACKS.TASK_BACK
+            ),
+        ]
+    )
+
+    return InlineKeyboardMarkup(inline_keyboard=keyboard_layout)
+
+
+enter_priority_kb = InlineKeyboardMarkup(
+    inline_keyboard=[
+        [
+            InlineKeyboardButton(
+                text=BUTTONS.HIGH_PRIORITY,
+                callback_data=TaskPriority(
+                    action=CALLBACKS.TASK_PRIORITY, priority=PRIORITY.HIGH.value
+                ).pack(),
+            ),
+            InlineKeyboardButton(
+                text=BUTTONS.MEDIUM_PRIORITY,
+                callback_data=TaskPriority(
+                    action=CALLBACKS.TASK_PRIORITY, priority=PRIORITY.MEDIUM.value
+                ).pack(),
+            ),
+        ],
+        [
+            InlineKeyboardButton(
+                text=BUTTONS.LOW_PRIORITY,
+                callback_data=TaskPriority(
+                    action=CALLBACKS.TASK_PRIORITY, priority=PRIORITY.LOW.value
+                ).pack(),
+            ),
+            InlineKeyboardButton(
+                text=BUTTONS.DEFAULT_PRIORITY,
+                callback_data=TaskPriority(
+                    action=CALLBACKS.TASK_PRIORITY, priority=PRIORITY.DEFAULT.value
+                ).pack(),
+            ),
+        ],
+        [
+            InlineKeyboardButton(
+                text=BUTTONS.CANCEL, callback_data=CALLBACKS.CANCEL_TASK
+            ),
+            InlineKeyboardButton(
+                text=BUTTONS.GO_BACK, callback_data=CALLBACKS.TASK_BACK
+            ),
+        ],
+    ]
+)
+
+confirm_task_creation_kb = InlineKeyboardMarkup(
+    inline_keyboard=[
+        [
+            InlineKeyboardButton(
+                text=BUTTONS.CREATE_TASK, callback_data=CALLBACKS.CREATE_TASK
+            )
+        ],
+        [
+            InlineKeyboardButton(
+                text=BUTTONS.CANCEL, callback_data=CALLBACKS.CANCEL_TASK
+            ),
+            InlineKeyboardButton(
+                text=BUTTONS.GO_BACK, callback_data=CALLBACKS.TASK_BACK
+            ),
+        ],
+    ]
+)

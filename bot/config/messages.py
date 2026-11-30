@@ -15,3 +15,9 @@ class MESSAGES(StrEnum):
         "Something went wrong while disconnecting your account. Please try again."
     )
     SETTINGS_MESSAGE = "⚙️ Settings\n\nManage your Nexus account.\nChoose an option:"
+    ENTER_TITLE = "Enter title"
+    ENTER_DATE = "Enter date"
+    ERROR_ENTERING_DATE = "I'm unable to parse this date. Try again"
+    EXPIRED_DATE="You can't enter expired dates"
+    ENTER_PRIORITY = "Choose the priority"
+    SUCCESSFUL_DATE_UPDATE = "Date was successfully written"

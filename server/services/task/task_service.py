@@ -31,7 +31,6 @@ class TaskService:
     async def create_task(
         self, request: CreateTaskRequest, db: AsyncSession, current_user: User
     ) -> Task:
-
         if request.due_date:
             self._validate_task(request.due_date)
 

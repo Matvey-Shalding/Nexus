@@ -19,11 +19,9 @@ class AuthAPI:
 
         return res.get("email")
 
-    async def check_connection(
-        self, telegram_user_id: int
-    ) -> bool:
+    async def check_connection(self, telegram_user_id: int) -> bool:
         res: GetAccountResponse = (
-            await self.client.get(url="/account", headers={"user_id": str(telegram_user_id)})
+            await self.client.get(url=f"/account/{telegram_user_id}")
         ).json()
 
         return res.get("is_connected")
