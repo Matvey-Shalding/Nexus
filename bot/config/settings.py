@@ -12,5 +12,7 @@ class Config:
 
     API_URL = str(os.getenv("API_URL"))
 
+    TASKS_PER_PAGE = 5
+
 
 config = Config()

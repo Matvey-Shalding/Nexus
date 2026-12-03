@@ -1,3 +1,5 @@
+from typing import Literal
+
 from aiogram.filters.callback_data import CallbackData
 
 
@@ -16,6 +18,12 @@ class TaskPriority(CallbackData, prefix="task_priority"):
     priority: int
 
 
+class TaskPagination(CallbackData, prefix="task_pagination"):
+    action: str
+    current_page: int
+    all_pages: int
+
+
 class CALLBACKS:
     PROFILE = "settings:profile"
     DISCONNECT = "settings:disconnect"
@@ -28,3 +36,6 @@ class CALLBACKS:
     TASK_PRIORITY = "task-priority"
     TASK_BACK = "task:back"
     CREATE_TASK = "task:create"
+    TASK_PAGINATION_BACK = "task-pagination-back"
+    TASK_PAGINATION_NEXT = "task-pagination-next"
+    COMPLETE_TASK = "task:complete"

@@ -1,8 +1,13 @@
-from datetime import date
-
 from httpx import AsyncClient
+from pydantic import TypeAdapter
 
-from schemas.task import CreateTaskRequest, TaskData
+from config.settings import config
+from schemas.task import (
+    CreateTaskRequest,
+    TaskData,
+    TaskPaginationResponse,
+    TaskResponse,
+)
 
 
 class TasksAPI:
@@ -12,16 +17,25 @@ class TasksAPI:
         self.client = client
 
     async def create(self, task: TaskData, telegram_user_id: int) -> None:
-
         create_task_request = CreateTaskRequest(
-            title=task.get("title"),
-            priority=task.get("priority"),
-            due_date=task.get("date"),
+            title=task["title"],
+            priority=task["priority"],
+            due_date=task["date"],
             completed=False,
         )
+
+        # think of logic how to parse date
 
         await self.client.post(
             url="/task",
             headers={"user-id": str(telegram_user_id)},
             json=create_task_request,
         )
+
+    async def get(self, telegram_user_id: int, page: int = 0) -> TaskPaginationResponse:
+        task_list_adapter = TypeAdapter(TaskPaginationResponse)
+        params = {"page": page, "limit": config.TASKS_PER_PAGE}
+        response = await self.client.get(
+            url="/task", headers={"user-id": str(telegram_user_id)}, params=params
+        )
+        return task_list_adapter.validate_python(response.json())

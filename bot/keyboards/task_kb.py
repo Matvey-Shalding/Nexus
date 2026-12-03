@@ -3,7 +3,7 @@ from datetime import date, timedelta
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 from config.buttons import BUTTONS
-from config.callbacks import CALLBACKS, TaskDate, TaskPriority
+from config.callbacks import CALLBACKS, TaskDate, TaskPagination, TaskPriority
 from config.priority import PRIORITY
 
 enter_title_kb = InlineKeyboardMarkup(
@@ -144,3 +144,48 @@ confirm_task_creation_kb = InlineKeyboardMarkup(
         ],
     ]
 )
+
+
+def task_pagination_kb(current_page: int, all_pages: int):
+    inline_keyboard = [
+        [
+            InlineKeyboardButton(text="✅1", callback_data=CALLBACKS.COMPLETE_TASK),
+            InlineKeyboardButton(text="✅2", callback_data=CALLBACKS.COMPLETE_TASK),
+            InlineKeyboardButton(text="✅3", callback_data=CALLBACKS.COMPLETE_TASK),
+            InlineKeyboardButton(text="✅4", callback_data=CALLBACKS.COMPLETE_TASK),
+            InlineKeyboardButton(text="✅5", callback_data=CALLBACKS.COMPLETE_TASK),
+        ],
+        [
+            InlineKeyboardButton(
+                text=f"[{current_page + 1}/{all_pages + 1}]",
+                callback_data="some_callback_data",
+            )
+        ],
+    ]
+
+    if current_page != 0:
+        inline_keyboard[1].insert(
+            0,
+            InlineKeyboardButton(
+                text="Back",
+                callback_data=TaskPagination(
+                    action=CALLBACKS.TASK_PAGINATION_BACK,
+                    current_page=current_page,
+                    all_pages=all_pages,
+                ).pack(),
+            ),
+        )
+
+    if current_page != all_pages:
+        inline_keyboard[1].append(
+            InlineKeyboardButton(
+                text="Next",
+                callback_data=TaskPagination(
+                    action=CALLBACKS.TASK_PAGINATION_NEXT,
+                    current_page=current_page,
+                    all_pages=all_pages,
+                ).pack(),
+            )
+        )
+
+    return InlineKeyboardMarkup(inline_keyboard=inline_keyboard)

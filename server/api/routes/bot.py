@@ -1,9 +1,11 @@
+from datetime import date
+
 from fastapi import APIRouter
 from starlette import status
 
 from app.deps import db_dependency
 from app.error import AuthError
-from app.schemas.task import CreateTaskRequest
+from app.schemas.task import CreateTaskRequest, TaskPaginationResponse, TaskResponse
 from app.schemas.telegram_account import (
     AccountExistsResponse,
     ConfirmLinkRequest,
@@ -13,7 +15,7 @@ from app.schemas.telegram_account import (
 from app.schemas.user import UserProfile
 from dependencies.bot import bot_dependency, telegram_user_dependency
 from repositories.user import UserRepository
-from services.task.task_service import TaskService
+from services.task.task_service import TaskRepository, TaskService
 from services.telegram.account import TelegramAccountService
 from services.user import UserService
 
@@ -26,6 +28,8 @@ user_service = UserService()
 user_repository = UserRepository()
 
 task_service = TaskService()
+
+task_repository = TaskRepository()
 
 
 @bot_router.post(
@@ -76,9 +80,27 @@ async def get_user_profile(db: db_dependency, account: telegram_user_dependency)
     return await user_service.get_user_profile_by_telegram_account(db, account)
 
 
+@bot_router.get(
+    "/task", status_code=status.HTTP_200_OK, response_model=TaskPaginationResponse
+)
+async def get_today_task(
+    db: db_dependency,
+    account: telegram_user_dependency,
+    page: int = 0,
+    limit: int = 5,
+):
+    tasks, total_count = await task_repository.get_today_tasks(
+        db, account.user_id, page, limit
+    )
+
+    return {"tasks": list(tasks), "total_count": total_count}
+
+
 @bot_router.post("/task", status_code=status.HTTP_201_CREATED)
 async def create_task(
-    db: db_dependency, account: telegram_user_dependency, request: CreateTaskRequest
+    db: db_dependency,
+    account: telegram_user_dependency,
+    request: CreateTaskRequest,
 ):
     user = await user_repository.get_user_by_id(db, account.user_id)
 

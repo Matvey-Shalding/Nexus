@@ -39,6 +39,11 @@ class TaskResponse(BaseModel):
     completed: bool
 
 
+class TaskPaginationResponse(BaseModel):
+    tasks: list[TaskResponse]
+    total_count: int
+
+
 class TaskGroupCreationDefaults(BaseModel):
     due_date: date | None = None
 

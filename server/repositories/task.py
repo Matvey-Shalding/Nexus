@@ -1,9 +1,12 @@
-from typing import Any
+from datetime import date
+from typing import Any, Sequence
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.sql import func
 
 from app.models.task import Task
+from app.schemas.task import TaskResponse
 
 
 class TaskRepository:
@@ -36,3 +39,27 @@ class TaskRepository:
             .scalars()
             .all()
         )
+
+    async def get_today_tasks(
+        self, db: AsyncSession, user_id: int, page: int, limit: int
+    ) -> tuple[Sequence[Task], int]:
+        offset_value: int = page * limit
+
+        filters = (
+            select(Task)
+            .where(Task.user_id == user_id)
+            .where(Task.completed == False)
+            .where(Task.due_date.is_not(None))
+            .where(Task.due_date <= date.today())
+        )
+
+        tasks = (
+            (await db.execute(filters.limit(limit).offset(offset_value)))
+            .scalars()
+            .all()
+        )
+
+        count_stmt = select(func.count()).select_from(filters.subquery())
+        total_count = (await db.execute(count_stmt)).scalar_one()
+
+        return tasks, total_count
