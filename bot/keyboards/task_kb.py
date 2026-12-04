@@ -3,8 +3,15 @@ from datetime import date, timedelta
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 from config.buttons import BUTTONS
-from config.callbacks import CALLBACKS, TaskDate, TaskPagination, TaskPriority
+from config.callbacks import (
+    CALLBACKS,
+    TaskComplete,
+    TaskDate,
+    TaskPagination,
+    TaskPriority,
+)
 from config.priority import PRIORITY
+from schemas.task import TaskResponse
 
 enter_title_kb = InlineKeyboardMarkup(
     inline_keyboard=[
@@ -146,21 +153,25 @@ confirm_task_creation_kb = InlineKeyboardMarkup(
 )
 
 
-def task_pagination_kb(current_page: int, all_pages: int):
-    inline_keyboard = [
-        [
-            InlineKeyboardButton(text="✅1", callback_data=CALLBACKS.COMPLETE_TASK),
-            InlineKeyboardButton(text="✅2", callback_data=CALLBACKS.COMPLETE_TASK),
-            InlineKeyboardButton(text="✅3", callback_data=CALLBACKS.COMPLETE_TASK),
-            InlineKeyboardButton(text="✅4", callback_data=CALLBACKS.COMPLETE_TASK),
-            InlineKeyboardButton(text="✅5", callback_data=CALLBACKS.COMPLETE_TASK),
-        ],
-        [
+def task_pagination_kb(current_page: int, all_pages: int, tasks: list[TaskResponse]):
+    inline_keyboard = [[], []]
+    for i in range(len(tasks)):
+        page_shift = -1 if i == 0 and len(tasks) == 1 else 0
+        inline_keyboard[0].append(
             InlineKeyboardButton(
-                text=f"[{current_page + 1}/{all_pages + 1}]",
-                callback_data="some_callback_data",
-            )
-        ],
+                text=f"✅{i + 1}",
+                callback_data=TaskComplete(
+                    action=CALLBACKS.COMPLETE_TASK,
+                    id=tasks[i].id,
+                    current_page=current_page + page_shift,
+                ).pack(),
+            ),
+        )
+    inline_keyboard[1] = [
+        InlineKeyboardButton(
+            text=f"[{current_page + 1}/{all_pages}]",
+            callback_data="some_callback_data",
+        )
     ]
 
     if current_page != 0:
@@ -176,7 +187,7 @@ def task_pagination_kb(current_page: int, all_pages: int):
             ),
         )
 
-    if current_page != all_pages:
+    if current_page != all_pages - 1:
         inline_keyboard[1].append(
             InlineKeyboardButton(
                 text="Next",

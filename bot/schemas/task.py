@@ -26,6 +26,16 @@ class CreateTaskRequest(BaseModel):
     completed: bool
 
 
+class UpdateTaskRequest(BaseModel):
+    title: str | None = None
+
+    due_date: date | None = None
+
+    priority: int | None = None
+
+    completed: bool | None = None
+
+
 class TaskResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

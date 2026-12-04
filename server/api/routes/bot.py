@@ -4,8 +4,13 @@ from fastapi import APIRouter
 from starlette import status
 
 from app.deps import db_dependency
-from app.error import AuthError
-from app.schemas.task import CreateTaskRequest, TaskPaginationResponse, TaskResponse
+from app.error import AuthError, UnauthorizedError
+from app.schemas.task import (
+    CreateTaskRequest,
+    TaskPaginationResponse,
+    TaskResponse,
+    UpdateTaskRequest,
+)
 from app.schemas.telegram_account import (
     AccountExistsResponse,
     ConfirmLinkRequest,
@@ -108,3 +113,21 @@ async def create_task(
         raise AuthError()
 
     await task_service.create_task(request=request, db=db, current_user=user)
+
+
+@bot_router.patch("/task/{task_id}", status_code=status.HTTP_200_OK)
+async def update_task(
+    task_id: int,
+    db: db_dependency,
+    account: telegram_user_dependency,
+    request: UpdateTaskRequest,
+):
+
+    user = await user_repository.get_user_by_id(db, account.user_id)
+
+    if not user:
+        raise UnauthorizedError(detail="User not found")
+
+    await task_service.update_task(
+        task_id=task_id, request=request, db=db, current_user=user
+    )

@@ -7,6 +7,7 @@ from schemas.task import (
     TaskData,
     TaskPaginationResponse,
     TaskResponse,
+    UpdateTaskRequest,
 )
 
 
@@ -39,3 +40,10 @@ class TasksAPI:
             url="/task", headers={"user-id": str(telegram_user_id)}, params=params
         )
         return task_list_adapter.validate_python(response.json())
+
+    async def complete_task(self, telegram_user_id: int, task_id: int):
+        await self.client.patch(
+            url=f"/task/{task_id}",
+            headers={"user-id": str(telegram_user_id)},
+            json={"completed": True},
+        )

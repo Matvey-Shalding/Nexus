@@ -24,6 +24,12 @@ class TaskPagination(CallbackData, prefix="task_pagination"):
     all_pages: int
 
 
+class TaskComplete(CallbackData, prefix="task_complete"):
+    action: str
+    id: int
+    current_page: int
+
+
 class CALLBACKS:
     PROFILE = "settings:profile"
     DISCONNECT = "settings:disconnect"
@@ -38,4 +44,4 @@ class CALLBACKS:
     CREATE_TASK = "task:create"
     TASK_PAGINATION_BACK = "task-pagination-back"
     TASK_PAGINATION_NEXT = "task-pagination-next"
-    COMPLETE_TASK = "task:complete"
+    COMPLETE_TASK = "task-complete"
