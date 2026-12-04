@@ -13,6 +13,8 @@ import React from 'react';
 import { useAddTaskController } from '../../hooks/useAddTaskController';
 import { TPriority } from '../../types/Priority';
 import { ITaskGroupDefaultValues } from '../../types/Task';
+import { formatPriority } from '../../utils/formatPriority';
+import { priorityStyles } from '../../utils/getPriorityStyles';
 
 import { TaskLayout } from './TaskLayout';
 
@@ -102,7 +104,7 @@ export const AddTask: React.FC<Props> = ({ defaultValues }) => {
 					>
 						<div className="flex gap-x-2.5">
 							<div className="flex h-fit items-center gap-x-0.5">
-								<div className="cursor-grab px-1 rounded-lg transition-colors duration-150 cursor-not-allowed">
+								<div className="px-1 rounded-lg transition-colors duration-150 cursor-not-allowed">
 									<GripVertical className="size-6 text-muted-foreground opacity-50" />
 								</div>
 
@@ -179,7 +181,7 @@ export const AddTask: React.FC<Props> = ({ defaultValues }) => {
 										}}
 										className="bg-popover/90 flex min-w-44 flex-col gap-2 p-3"
 									>
-										{Object.keys(styleClass).map(key => {
+										{Object.keys(priorityStyles).map(key => {
 											const current_priority = Number(key) as TPriority;
 
 											return (
@@ -189,10 +191,10 @@ export const AddTask: React.FC<Props> = ({ defaultValues }) => {
 													onClick={() => handlePriorityUpdate(current_priority)}
 													className={cn(
 														'relative justify-start rounded-lg px-3 pr-9 text-base transition-colors',
-														styleClass,
+														priorityStyles[current_priority],
 													)}
 												>
-													{priorityLabel}
+													{formatPriority(current_priority)}
 
 													{current_priority === priority && <CheckCheck className="absolute right-3 size-4" />}
 												</Button>
