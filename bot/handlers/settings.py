@@ -1,3 +1,6 @@
+import logging
+
+import httpx
 from aiogram import F, Router
 from aiogram.types.callback_query import CallbackQuery
 from aiogram.types.message import Message
@@ -16,6 +19,7 @@ from keyboards.settings_kb import (
 )
 from schemas.user import Profile
 
+logger = logging.getLogger(__name__)
 router = Router()
 
 
@@ -37,13 +41,17 @@ async def connect_account(message: Message):
 
 @router.callback_query(F.data == CALLBACKS.REJECT_CONFIRM)
 async def reject_confirm(call: CallbackQuery):
-    await call.answer(reply_markup=not_connected_kb)
-
-    if not call.message:
-        return
+    await call.answer()
 
     if isinstance(call.message, Message):
-        await call.message.edit_text(text=MESSAGES.REJECTED_LINK_CONFIRMATION)
+        await call.message.edit_text(
+            text=MESSAGES.REJECTED_LINK_CONFIRMATION,
+            reply_markup=None,
+        )
+        await call.message.answer(
+            text=MESSAGES.CONNECT_ACCOUNT,
+            reply_markup=not_connected_kb,
+        )
 
 
 @router.callback_query(ConfirmLink.filter(F.action == CALLBACKS.CONFIRM))
@@ -55,34 +63,86 @@ async def confirm_link_yes(
     if not isinstance(call.message, Message):
         return
 
-    await api.auth.connect(
-        telegram_user_id=call.from_user.id,
-        telegram_username=call.from_user.username or "",
-        link=callback_data.link,
-    )
-    await call.message.edit_text(
-        text=MESSAGES.SUCCESSFUL_ACCOUNT_CONNECTION, reply_markup=None
-    )
-
-    await call.message.answer(MESSAGES.WELCOME_MESSAGE, reply_markup=connected_kb)
+    try:
+        await api.auth.connect(
+            telegram_user_id=call.from_user.id,
+            telegram_username=call.from_user.username or "",
+            link=callback_data.link,
+        )
+        await call.message.edit_text(
+            text=MESSAGES.SUCCESSFUL_ACCOUNT_CONNECTION, reply_markup=None
+        )
+        await call.message.answer(MESSAGES.WELCOME_MESSAGE, reply_markup=connected_kb)
+    except httpx.HTTPStatusError as exc:
+        logger.warning(
+            "Failed to connect account for user %s (status %s)",
+            call.from_user.id,
+            exc.response.status_code,
+        )
+        if exc.response.status_code == 400:
+            await call.message.edit_text(
+                text="This connection link is invalid or has expired. Please generate a new link in Nexus.",
+                reply_markup=None,
+            )
+        elif exc.response.status_code == 409:
+            await call.message.edit_text(
+                text="Your Telegram account is already connected.",
+                reply_markup=None,
+            )
+        else:
+            await call.message.answer(
+                "Could not connect your account. Please try again later."
+            )
+    except Exception:
+        logger.exception(
+            "Unexpected error connecting account for user %s", call.from_user.id
+        )
+        await call.message.answer(
+            "Could not connect your account. Please try again later."
+        )
 
 
 @router.callback_query(F.data == CALLBACKS.PROFILE)
 async def open_profile(call: CallbackQuery, api: APIClient):
     await call.answer()
 
-    if not call.message:
+    if not isinstance(call.message, Message):
         return
 
-    profile: Profile = await api.users.get_profile(call.from_user.id)
+    try:
+        profile: Profile = await api.users.get_profile(call.from_user.id)
+        profile_text = format_profile(profile)
 
-    profile_text = format_profile(profile)
-
-    if isinstance(call.message, Message):
         await call.message.edit_text(
             text=profile_text.as_html(),
             parse_mode="HTML",
             reply_markup=back_to_settings_keyboard,
+        )
+    except httpx.HTTPStatusError as exc:
+        logger.warning(
+            "Failed to fetch profile for user %s (status %s)",
+            call.from_user.id,
+            exc.response.status_code,
+        )
+        if exc.response.status_code == 404:
+            await call.message.edit_text(
+                text="Your Nexus account is not connected.",
+                reply_markup=None,
+            )
+            await call.message.answer(
+                text=MESSAGES.CONNECT_ACCOUNT,
+                reply_markup=not_connected_kb,
+            )
+        else:
+            await call.message.answer(
+                "Could not load your profile. Please try again later."
+            )
+    except Exception:
+        logger.exception(
+            "Unexpected error loading profile for user %s", call.from_user.id
+        )
+        await call.message.answer(
+            "Could not load your profile. Please try again later."
         )
 
 

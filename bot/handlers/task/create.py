@@ -36,13 +36,15 @@ class Tasks(StatesGroup):
 
 
 def _format_draft_summary(data: TaskData) -> str:
-    title = html.escape(data["title"])
-    date_val = data["title"]
-    priority_val = data["priority"]
+    title = html.escape(data.get("title", ""))
+    date_val = data.get("date")
+    priority_val = data.get("priority")
 
     lines = [f"<b>Task:</b> {title}"]
     if "date" in data:
-        lines.append(f"<b>Date:</b> {date_val if date_val else 'No date'}")
+        lines.append(
+            f"<b>Date:</b> {html.escape(date_val) if date_val else 'No date'}"
+        )
     if priority_val is not None:
         lines.append(f"<b>Priority:</b> {PRIORITY_LABELS.get(priority_val)}")
 
@@ -65,7 +67,9 @@ async def _clear_previous_keyboard(bot: Bot | None, chat_id: int, msg_id: int | 
 @router.message(F.text == BUTTONS.NEW_TASK)
 async def create_new_task(message: Message, state: FSMContext):
     data = cast(TaskData, await state.get_data())
-    await _clear_previous_keyboard(message.bot, message.chat.id, data["active_msg_id"])
+    await _clear_previous_keyboard(
+        message.bot, message.chat.id, data.get("active_msg_id")
+    )
 
     await state.clear()
     await state.set_state(Tasks.title)

@@ -1,9 +1,11 @@
+import logging
 from math import ceil
 
+import httpx
 from aiogram import F
 from aiogram.dispatcher.router import Router
 from aiogram.enums import ParseMode
-from aiogram.types import CallbackQuery, Message
+from aiogram.types import CallbackQuery, InlineKeyboardMarkup, Message
 
 from api.client import APIClient
 from config.buttons import BUTTONS
@@ -12,28 +14,45 @@ from config.settings import config
 from formatters.tasks import format_tasks_message
 from keyboards.task_kb import task_pagination_kb
 
+logger = logging.getLogger(__name__)
 router = Router()
+
+
+async def _fetch_tasks_page(
+    api: APIClient, user_id: int, page: int
+) -> tuple[str, InlineKeyboardMarkup | None]:
+    target_page = max(0, page)
+    response = await api.tasks.get(user_id, target_page)
+    tasks = response.tasks
+    total_count = response.total_count
+    pages = ceil(total_count / config.TASKS_PER_PAGE) if total_count > 0 else 0
+
+    # Clamp to the last valid page if tasks were removed on another client
+    if not tasks and pages > 0 and target_page >= pages:
+        target_page = pages - 1
+        response = await api.tasks.get(user_id, target_page)
+        tasks = response.tasks
+        total_count = response.total_count
+        pages = ceil(total_count / config.TASKS_PER_PAGE) if total_count > 0 else 0
+
+    return format_tasks_message(tasks), task_pagination_kb(target_page, pages, tasks)
 
 
 @router.message(F.text == BUTTONS.TODAY_TASKS)
 async def get_today_tasks(message: Message, api: APIClient):
-    if message.from_user:
-        try:
-            response = await api.tasks.get(message.from_user.id)
+    if not message.from_user:
+        return
 
-            tasks = response.tasks
-
-            total_count = response.total_count
-
-            pages = ceil(total_count / config.TASKS_PER_PAGE)
-            await message.answer(
-                text=format_tasks_message(tasks),
-                reply_markup=task_pagination_kb(0, pages, tasks),
-                parse_mode=ParseMode.HTML,
-            )
-        except Exception as e:
-            await message.answer("Error while fetching tasks")
-            print(e)
+    try:
+        text, reply_markup = await _fetch_tasks_page(api, message.from_user.id, 0)
+        await message.answer(
+            text=text,
+            reply_markup=reply_markup,
+            parse_mode=ParseMode.HTML,
+        )
+    except Exception:
+        logger.exception("Error while fetching tasks for user %s", message.from_user.id)
+        await message.answer("Error while fetching tasks")
 
 
 @router.callback_query(TaskComplete.filter(F.action == CALLBACKS.COMPLETE_TASK))
@@ -42,21 +61,39 @@ async def complete_task(
 ):
     await call.answer()
 
-    if isinstance(call.message, Message) and call.message.from_user:
+    if not isinstance(call.message, Message):
+        return
+
+    try:
         await api.tasks.complete_task(call.from_user.id, callback_data.id)
-
-        response = await api.tasks.get(call.from_user.id, callback_data.current_page)
-
-        tasks = response.tasks
-
-        total_count = response.total_count
-
-        pages = ceil(total_count / config.TASKS_PER_PAGE)
+        text, reply_markup = await _fetch_tasks_page(
+            api, call.from_user.id, callback_data.current_page
+        )
         await call.message.edit_text(
-            format_tasks_message(tasks),
-            reply_markup=task_pagination_kb(callback_data.current_page, pages, tasks),
+            text,
+            reply_markup=reply_markup,
             parse_mode=ParseMode.HTML,
         )
+    except httpx.HTTPStatusError as exc:
+        logger.warning(
+            "Failed to complete task %s for user %s (status %s)",
+            callback_data.id,
+            call.from_user.id,
+            exc.response.status_code,
+        )
+        if exc.response.status_code == 404:
+            await call.message.answer(
+                "This task no longer exists or your account is disconnected."
+            )
+        else:
+            await call.message.answer("Error while completing task")
+    except Exception:
+        logger.exception(
+            "Unexpected error completing task %s for user %s",
+            callback_data.id,
+            call.from_user.id,
+        )
+        await call.message.answer("Error while completing task")
 
 
 @router.callback_query(
@@ -68,26 +105,26 @@ async def handle_task_pagination_next(
     call: CallbackQuery, callback_data: TaskPagination, api: APIClient
 ):
     await call.answer()
-    if isinstance(call.message, Message) and call.message.from_user:
-        try:
-            offset = 1 if callback_data.action == CALLBACKS.TASK_PAGINATION_NEXT else -1
 
-            response = await api.tasks.get(
-                call.from_user.id, callback_data.current_page + offset
-            )
+    if not isinstance(call.message, Message):
+        return
 
-            tasks = response.tasks
+    try:
+        offset = 1 if callback_data.action == CALLBACKS.TASK_PAGINATION_NEXT else -1
+        target_page = max(0, callback_data.current_page + offset)
+        text, reply_markup = await _fetch_tasks_page(
+            api, call.from_user.id, target_page
+        )
+        await call.message.edit_text(
+            text,
+            reply_markup=reply_markup,
+            parse_mode=ParseMode.HTML,
+        )
+    except Exception:
+        logger.exception("Error while paginating tasks for user %s", call.from_user.id)
+        await call.message.answer("Error while fetching tasks")
 
-            total_count = response.total_count
 
-            pages = ceil(total_count / config.TASKS_PER_PAGE)
-            await call.message.edit_text(
-                format_tasks_message(tasks),
-                reply_markup=task_pagination_kb(
-                    callback_data.current_page + offset, pages, tasks
-                ),
-                parse_mode=ParseMode.HTML,
-            )
-        except Exception as e:
-            await call.message.answer("Error while fetching tasks")
-            print(e)
+@router.callback_query(F.data == "noop")
+async def noop_callback(call: CallbackQuery):
+    await call.answer()

@@ -3,6 +3,7 @@ from aiogram.types.inline_keyboard_markup import InlineKeyboardMarkup
 
 from config.buttons import BUTTONS
 from config.callbacks import CALLBACKS
+from config.settings import config
 
 settings_keyboard = InlineKeyboardMarkup(
     inline_keyboard=[
@@ -40,7 +41,14 @@ settings_disconnect_keyboard = InlineKeyboardMarkup(
 )
 
 settings_connect_keyboard = InlineKeyboardMarkup(
-    inline_keyboard=[[InlineKeyboardButton(text=BUTTONS.CONNECTION_LINK)]]
+    inline_keyboard=[
+        [
+            InlineKeyboardButton(
+                text=BUTTONS.CONNECTION_LINK,
+                url=f"{config.FRONTEND_URL}/?connect=telegram",
+            )
+        ]
+    ]
 )
 
 back_to_settings_keyboard = InlineKeyboardMarkup(

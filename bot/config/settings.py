@@ -12,6 +12,8 @@ class Config:
 
     API_URL = str(os.getenv("API_URL"))
 
+    FRONTEND_URL = (os.getenv("FRONTEND_URL") or "http://localhost:3000").rstrip("/")
+
     TASKS_PER_PAGE = 5
 
 

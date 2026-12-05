@@ -1,12 +1,12 @@
+from collections.abc import Sequence
 from datetime import date
-from typing import Any, Sequence
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql import func
 
 from app.models.task import Task
-from app.schemas.task import TaskResponse
 
 
 class TaskRepository:
@@ -43,7 +43,7 @@ class TaskRepository:
     async def get_today_tasks(
         self, db: AsyncSession, user_id: int, page: int, limit: int
     ) -> tuple[Sequence[Task], int]:
-        offset_value: int = page * limit
+        offset_value: int = max(0, page) * limit
 
         filters = (
             select(Task)
@@ -54,7 +54,17 @@ class TaskRepository:
         )
 
         tasks = (
-            (await db.execute(filters.limit(limit).offset(offset_value)))
+            (
+                await db.execute(
+                    filters.order_by(
+                        Task.due_date.asc(),
+                        Task.priority.desc(),
+                        Task.id.asc(),
+                    )
+                    .limit(limit)
+                    .offset(offset_value)
+                )
+            )
             .scalars()
             .all()
         )

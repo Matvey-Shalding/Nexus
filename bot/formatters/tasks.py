@@ -30,6 +30,8 @@ def format_tasks_message(tasks: list[TaskResponse]) -> str:
         )
 
         # 4. Assemble the line
-        lines.append(f"{i + 1}.{priority_icon} <b>#{task.id}</b> {task.title}{due_str}")
+        lines.append(
+            f"{i + 1}.{priority_icon} <b>#{task.id}</b> {html.quote(task.title)}{due_str}"
+        )
 
     return "\n".join(lines)

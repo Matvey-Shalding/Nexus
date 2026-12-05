@@ -30,7 +30,7 @@ class TasksAPI:
         await self.client.post(
             url="/task",
             headers={"user-id": str(telegram_user_id)},
-            json=create_task_request,
+            json=create_task_request.model_dump(mode="json"),
         )
 
     async def get(self, telegram_user_id: int, page: int = 0) -> TaskPaginationResponse:

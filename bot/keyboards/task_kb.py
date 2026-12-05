@@ -153,50 +153,61 @@ confirm_task_creation_kb = InlineKeyboardMarkup(
 )
 
 
-def task_pagination_kb(current_page: int, all_pages: int, tasks: list[TaskResponse]):
-    inline_keyboard = [[], []]
-    for i in range(len(tasks)):
+def task_pagination_kb(
+    current_page: int, all_pages: int, tasks: list[TaskResponse]
+) -> InlineKeyboardMarkup | None:
+    if not tasks:
+        return None
+
+    complete_row: list[InlineKeyboardButton] = []
+    for i, task in enumerate(tasks):
         page_shift = -1 if i == 0 and len(tasks) == 1 else 0
-        inline_keyboard[0].append(
+        complete_row.append(
             InlineKeyboardButton(
                 text=f"✅{i + 1}",
                 callback_data=TaskComplete(
                     action=CALLBACKS.COMPLETE_TASK,
-                    id=tasks[i].id,
-                    current_page=current_page + page_shift,
-                ).pack(),
-            ),
-        )
-    inline_keyboard[1] = [
-        InlineKeyboardButton(
-            text=f"[{current_page + 1}/{all_pages}]",
-            callback_data="some_callback_data",
-        )
-    ]
-
-    if current_page != 0:
-        inline_keyboard[1].insert(
-            0,
-            InlineKeyboardButton(
-                text="Back",
-                callback_data=TaskPagination(
-                    action=CALLBACKS.TASK_PAGINATION_BACK,
-                    current_page=current_page,
-                    all_pages=all_pages,
+                    id=task.id,
+                    current_page=max(0, current_page + page_shift),
                 ).pack(),
             ),
         )
 
-    if current_page != all_pages - 1:
-        inline_keyboard[1].append(
+    inline_keyboard: list[list[InlineKeyboardButton]] = [complete_row]
+
+    if all_pages > 1:
+        pagination_row = [
             InlineKeyboardButton(
-                text="Next",
-                callback_data=TaskPagination(
-                    action=CALLBACKS.TASK_PAGINATION_NEXT,
-                    current_page=current_page,
-                    all_pages=all_pages,
-                ).pack(),
+                text=f"[{current_page + 1}/{all_pages}]",
+                callback_data="noop",
             )
-        )
+        ]
+
+        if current_page > 0:
+            pagination_row.insert(
+                0,
+                InlineKeyboardButton(
+                    text="Back",
+                    callback_data=TaskPagination(
+                        action=CALLBACKS.TASK_PAGINATION_BACK,
+                        current_page=current_page,
+                        all_pages=all_pages,
+                    ).pack(),
+                ),
+            )
+
+        if current_page < all_pages - 1:
+            pagination_row.append(
+                InlineKeyboardButton(
+                    text="Next",
+                    callback_data=TaskPagination(
+                        action=CALLBACKS.TASK_PAGINATION_NEXT,
+                        current_page=current_page,
+                        all_pages=all_pages,
+                    ).pack(),
+                )
+            )
+
+        inline_keyboard.append(pagination_row)
 
     return InlineKeyboardMarkup(inline_keyboard=inline_keyboard)

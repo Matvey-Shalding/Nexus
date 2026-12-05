@@ -2,6 +2,8 @@ import asyncio
 import logging
 
 from aiogram import Bot, Dispatcher
+from aiogram.client.default import DefaultBotProperties
+from aiogram.enums import ParseMode
 
 from config.settings import config
 from handlers import root_router
@@ -9,7 +11,10 @@ from handlers import root_router
 
 async def main():
 
-    bot = Bot(config.BOT_API_TOKEN)
+    bot = Bot(
+        config.BOT_API_TOKEN,
+        default=DefaultBotProperties(parse_mode=ParseMode.HTML),
+    )
 
     dp = Dispatcher()
 
