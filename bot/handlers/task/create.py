@@ -4,6 +4,7 @@ from datetime import date
 from typing import cast
 
 import dateparser
+import httpx
 from aiogram import Bot, F, Router
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.fsm.context import FSMContext
@@ -15,6 +16,7 @@ from api.client import APIClient
 from config.buttons import BUTTONS
 from config.callbacks import CALLBACKS, TaskDate, TaskPriority
 from config.messages import MESSAGES
+from config.middleware import Middleware
 from config.priority import PRIORITY_LABELS
 from keyboards.task_kb import (
     confirm_task_creation_kb,
@@ -26,6 +28,9 @@ from schemas.task import TaskData
 
 logger = logging.getLogger(__name__)
 router = Router()
+
+router.message.middleware(Middleware())
+router.callback_query.middleware(Middleware())
 
 
 class Tasks(StatesGroup):
@@ -42,9 +47,7 @@ def _format_draft_summary(data: TaskData) -> str:
 
     lines = [f"<b>Task:</b> {title}"]
     if "date" in data:
-        lines.append(
-            f"<b>Date:</b> {html.escape(date_val) if date_val else 'No date'}"
-        )
+        lines.append(f"<b>Date:</b> {html.escape(date_val) if date_val else 'No date'}")
     if priority_val is not None:
         lines.append(f"<b>Priority:</b> {PRIORITY_LABELS.get(priority_val)}")
 
@@ -245,7 +248,9 @@ async def create_task(call: CallbackQuery, state: FSMContext, api: APIClient):
 
         if isinstance(call.message, Message):
             await call.message.edit_text("✅ Task created successfully.")
-    except Exception:
+    except httpx.HTTPStatusError as e:
         logger.exception("Failed to create task for user %s", call.from_user.id)
         if isinstance(call.message, Message):
             await call.message.answer("Something went wrong. Please try again.")
+        if e.response.status_code == 404:
+            raise

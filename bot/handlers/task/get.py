@@ -10,12 +10,16 @@ from aiogram.types import CallbackQuery, InlineKeyboardMarkup, Message
 from api.client import APIClient
 from config.buttons import BUTTONS
 from config.callbacks import CALLBACKS, TaskComplete, TaskPagination
+from config.middleware import Middleware
 from config.settings import config
 from formatters.tasks import format_tasks_message
 from keyboards.task_kb import task_pagination_kb
 
 logger = logging.getLogger(__name__)
 router = Router()
+
+router.message.middleware(middleware=Middleware())
+router.callback_query.middleware(Middleware())
 
 
 async def _fetch_tasks_page(
@@ -50,9 +54,11 @@ async def get_today_tasks(message: Message, api: APIClient):
             reply_markup=reply_markup,
             parse_mode=ParseMode.HTML,
         )
-    except Exception:
+    except httpx.HTTPStatusError as e:
         logger.exception("Error while fetching tasks for user %s", message.from_user.id)
         await message.answer("Error while fetching tasks")
+        if e.response.status_code == 404:
+            raise
 
 
 @router.callback_query(TaskComplete.filter(F.action == CALLBACKS.COMPLETE_TASK))
@@ -85,6 +91,7 @@ async def complete_task(
             await call.message.answer(
                 "This task no longer exists or your account is disconnected."
             )
+            raise
         else:
             await call.message.answer("Error while completing task")
     except Exception:

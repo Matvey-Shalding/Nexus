@@ -7,6 +7,7 @@ from aiogram.types.message import Message
 
 from api.client import APIClient
 from config.buttons import BUTTONS
+from config.cache import cache
 from config.callbacks import CALLBACKS, ConfirmLink
 from config.messages import MESSAGES
 from formatters.profile import format_profile
@@ -73,6 +74,7 @@ async def confirm_link_yes(
             text=MESSAGES.SUCCESSFUL_ACCOUNT_CONNECTION, reply_markup=None
         )
         await call.message.answer(MESSAGES.WELCOME_MESSAGE, reply_markup=connected_kb)
+        cache.mark_connected(call.from_user.id)
     except httpx.HTTPStatusError as exc:
         logger.warning(
             "Failed to connect account for user %s (status %s)",
@@ -93,6 +95,8 @@ async def confirm_link_yes(
             await call.message.answer(
                 "Could not connect your account. Please try again later."
             )
+        if exc.response.status_code == 404:
+            raise
     except Exception:
         logger.exception(
             "Unexpected error connecting account for user %s", call.from_user.id
@@ -137,6 +141,8 @@ async def open_profile(call: CallbackQuery, api: APIClient):
             await call.message.answer(
                 "Could not load your profile. Please try again later."
             )
+        if exc.response.status_code == 404:
+            raise
     except Exception:
         logger.exception(
             "Unexpected error loading profile for user %s", call.from_user.id
@@ -177,6 +183,7 @@ async def disconnect_telegram_confirm(call: CallbackQuery, api: APIClient):
             await call.message.answer(
                 MESSAGES.DISCONNECTION_NOTIFICATION, reply_markup=not_connected_kb
             )
+            cache.invalidate(call.from_user.id)
 
     except Exception as _:
         await call.message.answer(MESSAGES.DISCONNECTION_ERROR)
