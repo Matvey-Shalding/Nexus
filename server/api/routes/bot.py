@@ -1,14 +1,13 @@
-from datetime import date
+from typing import Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from starlette import status
 
 from app.deps import db_dependency
-from app.error import AuthError, UnauthorizedError
+from app.error import AuthError
 from app.schemas.task import (
     CreateTaskRequest,
     TaskPaginationResponse,
-    TaskResponse,
     UpdateTaskRequest,
 )
 from app.schemas.telegram_account import (
@@ -88,14 +87,15 @@ async def get_user_profile(db: db_dependency, account: telegram_user_dependency)
 @bot_router.get(
     "/task", status_code=status.HTTP_200_OK, response_model=TaskPaginationResponse
 )
-async def get_today_task(
+async def get_tasks(
     db: db_dependency,
     account: telegram_user_dependency,
-    page: int = 0,
-    limit: int = 5,
+    page: int = Query(default=0, ge=0),
+    limit: int = Query(default=5, ge=1, le=50),
+    scope: Literal["today", "all"] = "today",
 ):
-    tasks, total_count = await task_repository.get_today_tasks(
-        db, account.user_id, page, limit
+    tasks, total_count = await task_repository.get_paginated_tasks(
+        db, account.user_id, page, limit, today_only=(scope == "today")
     )
 
     return {"tasks": list(tasks), "total_count": total_count}
@@ -122,11 +122,10 @@ async def update_task(
     account: telegram_user_dependency,
     request: UpdateTaskRequest,
 ):
-
     user = await user_repository.get_user_by_id(db, account.user_id)
 
     if not user:
-        raise UnauthorizedError(detail="User not found")
+        raise AuthError()
 
     await task_service.update_task(
         task_id=task_id, request=request, db=db, current_user=user

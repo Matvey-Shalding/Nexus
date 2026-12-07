@@ -56,17 +56,14 @@ def enter_date_kb():
                         action=CALLBACKS.TASK_DATE, date=this_week_end.isoformat()
                     ).pack(),
                 ),
-            ]
-        )
-        if today.isoweekday() != 7:
-            keyboard_layout[1].append(
                 InlineKeyboardButton(
                     text=BUTTONS.NEXT_WEEK,
                     callback_data=TaskDate(
                         action=CALLBACKS.TASK_DATE, date=next_week_start.isoformat()
                     ).pack(),
                 ),
-            )
+            ]
+        )
     else:
         keyboard_layout.append(
             [
@@ -154,7 +151,10 @@ confirm_task_creation_kb = InlineKeyboardMarkup(
 
 
 def task_pagination_kb(
-    current_page: int, all_pages: int, tasks: list[TaskResponse]
+    current_page: int,
+    all_pages: int,
+    tasks: list[TaskResponse],
+    scope: str = "today",
 ) -> InlineKeyboardMarkup | None:
     if not tasks:
         return None
@@ -164,11 +164,12 @@ def task_pagination_kb(
         page_shift = -1 if i == 0 and len(tasks) == 1 else 0
         complete_row.append(
             InlineKeyboardButton(
-                text=f"✅{i + 1}",
+                text=f"✅ {i + 1}",
                 callback_data=TaskComplete(
                     action=CALLBACKS.COMPLETE_TASK,
                     id=task.id,
                     current_page=max(0, current_page + page_shift),
+                    scope=scope,
                 ).pack(),
             ),
         )
@@ -178,7 +179,7 @@ def task_pagination_kb(
     if all_pages > 1:
         pagination_row = [
             InlineKeyboardButton(
-                text=f"[{current_page + 1}/{all_pages}]",
+                text=f"{current_page + 1}/{all_pages}",
                 callback_data="noop",
             )
         ]
@@ -187,11 +188,12 @@ def task_pagination_kb(
             pagination_row.insert(
                 0,
                 InlineKeyboardButton(
-                    text="Back",
+                    text="◀️ Back",
                     callback_data=TaskPagination(
                         action=CALLBACKS.TASK_PAGINATION_BACK,
                         current_page=current_page,
                         all_pages=all_pages,
+                        scope=scope,
                     ).pack(),
                 ),
             )
@@ -199,11 +201,12 @@ def task_pagination_kb(
         if current_page < all_pages - 1:
             pagination_row.append(
                 InlineKeyboardButton(
-                    text="Next",
+                    text="Next ▶️",
                     callback_data=TaskPagination(
                         action=CALLBACKS.TASK_PAGINATION_NEXT,
                         current_page=current_page,
                         all_pages=all_pages,
+                        scope=scope,
                     ).pack(),
                 )
             )

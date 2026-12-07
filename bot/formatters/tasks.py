@@ -1,3 +1,5 @@
+from typing import Literal
+
 from aiogram import html
 
 from schemas.task import PriorityEnum, TaskResponse
@@ -10,28 +12,26 @@ PRIORITY_ICONS: dict[PriorityEnum, str] = {
 }
 
 
-def format_tasks_message(tasks: list[TaskResponse]) -> str:
-    """Formats a list of TaskResponse models into an HTML-safe Telegram message."""
+def format_tasks_message(
+    tasks: list[TaskResponse],
+    scope: Literal["today", "all"] = "today",
+) -> str:
+    """Format a list of TaskResponse models into an HTML-safe Telegram message."""
     if not tasks:
-        return "📭 <b>No tasks found.</b>"
+        if scope == "today":
+            return "🎉 <b>All caught up!</b>\nNo tasks due today."
+        return "📭 <b>No open tasks found.</b>"
 
-    lines: list[str] = ["📋 <b>Your Tasks:</b>\n"]
+    header = "📋 <b>Today's Tasks</b>" if scope == "today" else "🗂️ <b>All Open Tasks</b>"
+    lines: list[str] = [f"{header}\n"]
 
-    for i in range(len(tasks)):
-        task = tasks[i]
-        # 1. Status & Priority indicators
+    for i, task in enumerate(tasks, start=1):
         priority_icon = PRIORITY_ICONS.get(task.priority, "⚪")
-
-        # 3. Format the due date if present
         due_str = (
-            f" | 📅 <i>{task.due_date.strftime('%b %d, %Y')}</i>"
+            f" · 📅 <i>{task.due_date.strftime('%b %d, %Y')}</i>"
             if task.due_date
             else ""
         )
-
-        # 4. Assemble the line
-        lines.append(
-            f"{i + 1}.{priority_icon} <b>#{task.id}</b> {html.quote(task.title)}{due_str}"
-        )
+        lines.append(f"{i}. {priority_icon} {html.quote(task.title)}{due_str}")
 
     return "\n".join(lines)

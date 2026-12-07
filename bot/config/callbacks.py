@@ -1,5 +1,3 @@
-from typing import Literal
-
 from aiogram.filters.callback_data import CallbackData
 
 
@@ -22,12 +20,14 @@ class TaskPagination(CallbackData, prefix="task_pagination"):
     action: str
     current_page: int
     all_pages: int
+    scope: str = "today"
 
 
 class TaskComplete(CallbackData, prefix="task_complete"):
     action: str
     id: int
     current_page: int
+    scope: str = "today"
 
 
 class CALLBACKS:

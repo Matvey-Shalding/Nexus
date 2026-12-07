@@ -34,9 +34,9 @@ class ConflictError(HTTPException):
         )
 
 
-class TelegramAccountNotFound(NotFoundError):
+class TelegramAccountNotFound(UnauthorizedError):
     def __init__(self):
-        super().__init__("Such telegram_account does not exist")
+        super().__init__("Telegram account is not connected.")
 
 
 class TelegramAccountAlreadyConnected(ConflictError):

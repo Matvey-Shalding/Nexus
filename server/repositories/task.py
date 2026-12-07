@@ -40,8 +40,13 @@ class TaskRepository:
             .all()
         )
 
-    async def get_today_tasks(
-        self, db: AsyncSession, user_id: int, page: int, limit: int
+    async def get_paginated_tasks(
+        self,
+        db: AsyncSession,
+        user_id: int,
+        page: int,
+        limit: int,
+        today_only: bool = True,
     ) -> tuple[Sequence[Task], int]:
         offset_value: int = max(0, page) * limit
 
@@ -49,15 +54,18 @@ class TaskRepository:
             select(Task)
             .where(Task.user_id == user_id)
             .where(Task.completed == False)
-            .where(Task.due_date.is_not(None))
-            .where(Task.due_date <= date.today())
         )
+
+        if today_only:
+            filters = filters.where(Task.due_date.is_not(None)).where(
+                Task.due_date <= date.today()
+            )
 
         tasks = (
             (
                 await db.execute(
                     filters.order_by(
-                        Task.due_date.asc(),
+                        Task.due_date.asc().nulls_last(),
                         Task.priority.desc(),
                         Task.id.asc(),
                     )
@@ -73,3 +81,10 @@ class TaskRepository:
         total_count = (await db.execute(count_stmt)).scalar_one()
 
         return tasks, total_count
+
+    async def get_today_tasks(
+        self, db: AsyncSession, user_id: int, page: int, limit: int
+    ) -> tuple[Sequence[Task], int]:
+        return await self.get_paginated_tasks(
+            db, user_id, page, limit, today_only=True
+        )

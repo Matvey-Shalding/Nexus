@@ -1,3 +1,5 @@
+from typing import Literal
+
 from httpx import AsyncClient
 from pydantic import TypeAdapter
 
@@ -6,8 +8,6 @@ from schemas.task import (
     CreateTaskRequest,
     TaskData,
     TaskPaginationResponse,
-    TaskResponse,
-    UpdateTaskRequest,
 )
 
 
@@ -21,11 +21,9 @@ class TasksAPI:
         create_task_request = CreateTaskRequest(
             title=task["title"],
             priority=task["priority"],
-            due_date=task["date"],
+            due_date=task.get("date"),
             completed=False,
         )
-
-        # think of logic how to parse date
 
         await self.client.post(
             url="/task",
@@ -33,9 +31,14 @@ class TasksAPI:
             json=create_task_request.model_dump(mode="json"),
         )
 
-    async def get(self, telegram_user_id: int, page: int = 0) -> TaskPaginationResponse:
+    async def get(
+        self,
+        telegram_user_id: int,
+        page: int = 0,
+        scope: Literal["today", "all"] = "today",
+    ) -> TaskPaginationResponse:
         task_list_adapter = TypeAdapter(TaskPaginationResponse)
-        params = {"page": page, "limit": config.TASKS_PER_PAGE}
+        params = {"page": page, "limit": config.TASKS_PER_PAGE, "scope": scope}
         response = await self.client.get(
             url="/task", headers={"user-id": str(telegram_user_id)}, params=params
         )

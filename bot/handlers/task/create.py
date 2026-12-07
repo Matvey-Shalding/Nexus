@@ -6,18 +6,22 @@ from typing import cast
 import dateparser
 import httpx
 from aiogram import Bot, F, Router
+from aiogram.dispatcher.event.bases import SkipHandler
 from aiogram.exceptions import TelegramBadRequest
+from aiogram.filters import Command, StateFilter, or_f
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import Message
 from aiogram.types.callback_query import CallbackQuery
 
 from api.client import APIClient
+from api.errors import is_unauthenticated_error
 from config.buttons import BUTTONS
 from config.callbacks import CALLBACKS, TaskDate, TaskPriority
 from config.messages import MESSAGES
 from config.middleware import Middleware
 from config.priority import PRIORITY_LABELS
+from keyboards.reply_kb import connected_kb
 from keyboards.task_kb import (
     confirm_task_creation_kb,
     enter_date_kb,
@@ -32,6 +36,8 @@ router = Router()
 router.message.middleware(Middleware())
 router.callback_query.middleware(Middleware())
 
+MENU_BUTTONS = {BUTTONS.TODAY_TASKS, BUTTONS.ALL_TASKS, BUTTONS.SETTINGS}
+
 
 class Tasks(StatesGroup):
     title = State()
@@ -42,19 +48,30 @@ class Tasks(StatesGroup):
 
 def _format_draft_summary(data: TaskData) -> str:
     title = html.escape(data.get("title", ""))
-    date_val = data.get("date")
-    priority_val = data.get("priority")
-
     lines = [f"<b>Task:</b> {title}"]
+
     if "date" in data:
-        lines.append(f"<b>Date:</b> {html.escape(date_val) if date_val else 'No date'}")
+        date_val = data.get("date")
+        if date_val:
+            try:
+                formatted_date = date.fromisoformat(date_val).strftime("%b %d, %Y")
+            except ValueError:
+                formatted_date = html.escape(date_val)
+        else:
+            formatted_date = "No date"
+        lines.append(f"<b>Date:</b> {formatted_date}")
+
+    priority_val = data.get("priority")
     if priority_val is not None:
-        lines.append(f"<b>Priority:</b> {PRIORITY_LABELS.get(priority_val)}")
+        priority_label = PRIORITY_LABELS.get(priority_val, "Default")
+        lines.append(f"<b>Priority:</b> {html.escape(priority_label)}")
 
     return "\n".join(lines)
 
 
-async def _clear_previous_keyboard(bot: Bot | None, chat_id: int, msg_id: int | None):
+async def _clear_previous_keyboard(
+    bot: Bot | None, chat_id: int, msg_id: int | None
+) -> None:
     if not bot or not msg_id:
         return
     try:
@@ -67,24 +84,49 @@ async def _clear_previous_keyboard(bot: Bot | None, chat_id: int, msg_id: int | 
         pass
 
 
-@router.message(F.text == BUTTONS.NEW_TASK)
-async def create_new_task(message: Message, state: FSMContext):
+async def clear_task_flow(
+    bot: Bot | None, chat_id: int, state: FSMContext
+) -> bool:
+    """Clear any active task creation inline keyboard and FSM state."""
+    current_state = await state.get_state()
     data = cast(TaskData, await state.get_data())
-    await _clear_previous_keyboard(
-        message.bot, message.chat.id, data.get("active_msg_id")
-    )
+    await _clear_previous_keyboard(bot, chat_id, data.get("active_msg_id"))
+    if current_state is not None or data:
+        await state.clear()
+        return True
+    return False
 
-    await state.clear()
+
+@router.message(or_f(F.text == BUTTONS.NEW_TASK, Command("new")))
+async def create_new_task(message: Message, state: FSMContext):
+    await clear_task_flow(message.bot, message.chat.id, state)
+
     await state.set_state(Tasks.title)
     sent = await message.answer(text=MESSAGES.ENTER_TITLE, reply_markup=enter_title_kb)
     await state.update_data(active_msg_id=sent.message_id)
+
+
+@router.message(Command("cancel"))
+async def cmd_cancel(message: Message, state: FSMContext):
+    was_active = await clear_task_flow(message.bot, message.chat.id, state)
+    text = MESSAGES.TASK_CANCELLED if was_active else MESSAGES.NOTHING_TO_CANCEL
+    await message.answer(text=text, reply_markup=connected_kb)
+
+
+@router.message(
+    StateFilter(Tasks),
+    or_f(F.text.in_(MENU_BUTTONS), Command("today", "all", "settings")),
+)
+async def exit_task_flow_on_menu(message: Message, state: FSMContext):
+    await clear_task_flow(message.bot, message.chat.id, state)
+    raise SkipHandler
 
 
 @router.callback_query(F.data == CALLBACKS.TASK_BACK)
 async def go_back(call: CallbackQuery, state: FSMContext):
     current_state = await state.get_state()
     if current_state is None or not isinstance(call.message, Message):
-        await call.answer("This prompt is no longer active.")
+        await call.answer(MESSAGES.PROMPT_INACTIVE)
         return
 
     await call.answer()
@@ -119,7 +161,7 @@ async def go_back(call: CallbackQuery, state: FSMContext):
             )
 
 
-@router.message(Tasks.title)
+@router.message(Tasks.title, ~F.text.in_(MENU_BUTTONS), ~F.text.startswith("/"))
 async def process_task_title(message: Message, state: FSMContext):
     data = cast(TaskData, await state.get_data())
     await _clear_previous_keyboard(
@@ -128,7 +170,7 @@ async def process_task_title(message: Message, state: FSMContext):
 
     if message.text is None or not message.text.strip():
         sent = await message.answer(
-            text=MESSAGES.ENTER_TITLE, reply_markup=enter_title_kb
+            text=MESSAGES.ENTER_TITLE_INVALID, reply_markup=enter_title_kb
         )
         await state.update_data(active_msg_id=sent.message_id)
         return
@@ -144,7 +186,7 @@ async def process_task_title(message: Message, state: FSMContext):
     await state.update_data(active_msg_id=sent.message_id)
 
 
-@router.message(Tasks.date)
+@router.message(Tasks.date, ~F.text.in_(MENU_BUTTONS), ~F.text.startswith("/"))
 async def process_task_date(message: Message, state: FSMContext):
     data = cast(TaskData, await state.get_data())
     await _clear_previous_keyboard(
@@ -189,6 +231,15 @@ async def process_task_date(message: Message, state: FSMContext):
     await state.update_data(active_msg_id=sent.message_id)
 
 
+@router.message(
+    StateFilter(Tasks.priority, Tasks.confirm),
+    ~F.text.in_(MENU_BUTTONS),
+    ~F.text.startswith("/"),
+)
+async def remind_task_buttons(message: Message):
+    await message.answer(MESSAGES.USE_TASK_BUTTONS, reply_markup=connected_kb)
+
+
 @router.callback_query(Tasks.date, TaskDate.filter(F.action == CALLBACKS.TASK_DATE))
 async def process_task_date_button(
     call: CallbackQuery, callback_data: TaskDate, state: FSMContext
@@ -227,30 +278,47 @@ async def process_priority(
 async def cancel_task(call: CallbackQuery, state: FSMContext):
     current_state = await state.get_state()
     if current_state is None:
-        await call.answer("Nothing to cancel.")
+        await call.answer(MESSAGES.NOTHING_TO_CANCEL)
         return
 
     await call.answer()
     await state.clear()
 
     if isinstance(call.message, Message):
-        await call.message.edit_text("Task creation cancelled.")
+        await call.message.edit_text(MESSAGES.TASK_CANCELLED, reply_markup=None)
 
 
 @router.callback_query(Tasks.confirm, F.data == CALLBACKS.CREATE_TASK)
 async def create_task(call: CallbackQuery, state: FSMContext, api: APIClient):
-    await call.answer()
     data = cast(TaskData, await state.get_data())
 
     try:
         await api.tasks.create(data, call.from_user.id)
-        await state.clear()
-
-        if isinstance(call.message, Message):
-            await call.message.edit_text("✅ Task created successfully.")
-    except httpx.HTTPStatusError as e:
-        logger.exception("Failed to create task for user %s", call.from_user.id)
-        if isinstance(call.message, Message):
-            await call.message.answer("Something went wrong. Please try again.")
-        if e.response.status_code == 404:
+    except httpx.HTTPStatusError as exc:
+        if is_unauthenticated_error(exc):
             raise
+        logger.warning(
+            "Failed to create task for user %s (status %s)",
+            call.from_user.id,
+            exc.response.status_code,
+        )
+        await call.answer()
+        if isinstance(call.message, Message):
+            await call.message.answer(
+                MESSAGES.TASK_CREATE_ERROR, reply_markup=connected_kb
+            )
+        return
+    except Exception:
+        logger.exception("Unexpected error creating task for user %s", call.from_user.id)
+        await call.answer()
+        if isinstance(call.message, Message):
+            await call.message.answer(
+                MESSAGES.TASK_CREATE_ERROR, reply_markup=connected_kb
+            )
+        return
+
+    await call.answer()
+    await state.clear()
+
+    if isinstance(call.message, Message):
+        await call.message.edit_text(MESSAGES.TASK_CREATED, reply_markup=None)
