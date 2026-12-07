@@ -23,6 +23,9 @@ dp = Dispatcher()
 
 
 async def raise_on_4xx_5xx(response: httpx.Response) -> None:
+
+    if response.is_error:
+        await response.aread()
     response.raise_for_status()
 
 

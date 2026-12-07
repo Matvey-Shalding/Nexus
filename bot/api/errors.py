@@ -4,7 +4,8 @@ import httpx
 def get_error_detail(exc: httpx.HTTPStatusError) -> str | None:
     try:
         payload = exc.response.json()
-    except ValueError:
+
+    except (ValueError, httpx.ResponseNotRead):
         return None
     if isinstance(payload, dict):
         detail = payload.get("detail")

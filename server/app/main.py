@@ -38,15 +38,14 @@ async def health():
 origins = [
     "http://localhost:3000",
     "http://45.138.25.80:3000",
-    "https://cachyos-x8664.tail80563f.ts.net/auth/login",
 ]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,  # Allows requests from your specific frontend domains
-    allow_credentials=True,  # Allows cookies/auth headers to pass through
-    allow_methods=["*"],  # Allows all HTTP methods (POST, GET, OPTIONS, PUT, etc.)
-    allow_headers=["*"],  # Allows all custom request headers (like Authorization)
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 app.include_router(router=auth_router)
