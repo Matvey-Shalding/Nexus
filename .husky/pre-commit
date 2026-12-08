@@ -1,1 +1,1 @@
-cd client && bunx lint-staged
+bunx lint-staged

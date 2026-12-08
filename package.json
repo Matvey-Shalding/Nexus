@@ -1,0 +1,32 @@
+{
+  "name": "nexus",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "typecheck": "bun check",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  },
+  "lint-staged": {
+    "client/**/*.{ts,tsx}": [
+      "./client/node_modules/.bin/eslint --config ./client/eslint.config.mts --fix",
+      "./client/node_modules/.bin/prettier --write"
+    ],
+    "server/**/*.py": [
+      "uv run --project server ruff check --fix",
+      "uv run --project server ruff format"
+    ],
+    "bot/**/*.py": [
+      "uv run --project bot ruff check --fix",
+      "uv run --project bot ruff format"
+    ]
+  }
+}

@@ -1,15 +1,13 @@
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.error import (
     InvalidTelegramLink,
-    TelegramAccountAlreadyConnected,
 )
 from app.models.telegram_account import TelegramAccount
 from app.models.user import User
-from app.schemas.telegram_account import ConfirmLinkRequest, ConnectAccountRequest
+from app.schemas.telegram_account import ConnectAccountRequest
 from repositories.telegram.account import TelegramAccountRepository
 from repositories.user import UserRepository
 from services.telegram.link import LinkService
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 class TelegramAccountService:

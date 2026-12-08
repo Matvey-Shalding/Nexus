@@ -1,9 +1,9 @@
 import pytest
 from app.database import get_db
 from httpx import ASGITransport, AsyncClient
+from tests.database import create_tables, drop_tables, override_get_db
 
 from server.app.main import app
-from tests.database import create_tables, drop_tables, override_get_db
 
 app.dependency_overrides[get_db] = override_get_db
 

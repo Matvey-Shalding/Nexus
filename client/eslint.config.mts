@@ -1,5 +1,7 @@
+import pluginQuery from '@tanstack/eslint-plugin-query';
 import nextVitals from 'eslint-config-next/core-web-vitals';
 import nextTs from 'eslint-config-next/typescript';
+import eslintConfigPrettier from 'eslint-config-prettier/flat';
 import { defineConfig, globalIgnores } from 'eslint/config';
 
 const eslintConfig = defineConfig([
@@ -18,6 +20,8 @@ const eslintConfig = defineConfig([
 			'react/display-name': 'off',
 		},
 	},
+	...pluginQuery.configs['flat/recommended-strict'],
+	eslintConfigPrettier,
 ]);
 
 export default eslintConfig;

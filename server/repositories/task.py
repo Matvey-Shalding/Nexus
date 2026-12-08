@@ -2,11 +2,10 @@ from collections.abc import Sequence
 from datetime import date
 from typing import Any
 
+from app.models.task import Task
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql import func
-
-from app.models.task import Task
 
 
 class TaskRepository:
@@ -51,9 +50,7 @@ class TaskRepository:
         offset_value: int = max(0, page) * limit
 
         filters = (
-            select(Task)
-            .where(Task.user_id == user_id)
-            .where(Task.completed == False)
+            select(Task).where(Task.user_id == user_id).where(Task.completed == False)
         )
 
         if today_only:
@@ -85,6 +82,4 @@ class TaskRepository:
     async def get_today_tasks(
         self, db: AsyncSession, user_id: int, page: int, limit: int
     ) -> tuple[Sequence[Task], int]:
-        return await self.get_paginated_tasks(
-            db, user_id, page, limit, today_only=True
-        )
+        return await self.get_paginated_tasks(db, user_id, page, limit, today_only=True)

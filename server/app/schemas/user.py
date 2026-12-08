@@ -28,7 +28,6 @@ class UpdateUserRequest(BaseModel):
     email: EmailStr | None = None
 
 
-
 class UserProfile(BaseModel):
     name: str
     email: str
