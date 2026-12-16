@@ -1,4 +1,9 @@
 from app.database import Base as Base
+from app.models.ai_provider import AI_Provider as AI_Provider
 from app.models.refresh_token import RefreshToken as RefreshToken
+from app.models.settings import Settings as Settings
 from app.models.task import Task as Task
+from app.models.telegram_account import TelegramAccount as TelegramAccount
+from app.models.telegram_link import TelegramLink as TelegramLink
 from app.models.user import User as User
+from app.models.user_provider import UserProvider as UserProvider

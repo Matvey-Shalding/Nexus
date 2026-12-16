@@ -1,12 +1,6 @@
 'use client';
 
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/shared/ui/dialog';
-import { Separator } from '@/shared/ui/separator';
-import { Tabs } from '@/shared/ui/tabs';
-import React, { Dispatch, SetStateAction } from 'react';
-
 import { TabValue } from '../config/settingsTabs';
-
 import { SettingsTabs } from './SettingsTabs';
 import { AITab } from './tabs/AITab';
 import { AppearanceTab } from './tabs/AppearanceTab';
@@ -14,6 +8,10 @@ import { EditorTab } from './tabs/EditorTab';
 import { GeneralTab } from './tabs/GeneralTab';
 import { ProfileTab } from './tabs/ProfileTab';
 import { SecurityTab } from './tabs/SecurityTab';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/shared/ui/dialog';
+import { Separator } from '@/shared/ui/separator';
+import { Tabs } from '@/shared/ui/tabs';
+import React, { Dispatch, SetStateAction } from 'react';
 
 interface Props {
 	isOpen: boolean;
@@ -28,7 +26,7 @@ export const SettingsModal: React.FC<Props> = ({ isOpen, setIsOpen, tab, setTab 
 			open={isOpen}
 			onOpenChange={setIsOpen}
 		>
-			<DialogContent className="flex h-128 min-w-3xl flex-col gap-0 p-0">
+			<DialogContent className="flex h-128 min-w-4xl flex-col gap-0 p-0">
 				<DialogHeader className="mb-4 px-6 pt-4">
 					<DialogTitle className="text-xl">Settings</DialogTitle>
 

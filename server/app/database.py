@@ -1,11 +1,12 @@
+from app.config import settings
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
-from app.config import settings
-
 # database engine
 
-engine: AsyncEngine = create_async_engine(settings.DATABASE_URL, pool_pre_ping=True)
+engine: AsyncEngine = create_async_engine(
+    settings.DATABASE_URL, pool_pre_ping=True, echo=True
+)
 
 
 # one connection to a conversation

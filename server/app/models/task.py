@@ -1,20 +1,15 @@
-from datetime import date, datetime
+from datetime import date
 from typing import TYPE_CHECKING
-
-from sqlalchemy import (
-    Boolean,
-    CheckConstraint,
-    Date,
-    DateTime,
-    ForeignKey,
-    Integer,
-    String,
-    func,
-)
-from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 from app.enums.priority import PriorityEnum
+from app.types.sqlalchemy import created_at, primary_key, updated_at
+from sqlalchemy import (
+    CheckConstraint,
+    ForeignKey,
+    Integer,
+)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 if TYPE_CHECKING:
     from app.models.user import User
@@ -23,50 +18,26 @@ if TYPE_CHECKING:
 class Task(Base):
     __tablename__ = "tasks"
 
-    id: Mapped[int] = mapped_column(
-        primary_key=True,
-        autoincrement=True,
-    )
+    id: Mapped[primary_key]
 
-    title: Mapped[str] = mapped_column(
-        String(1024),
-        nullable=False,
-    )
+    title: Mapped[str]
 
-    due_date: Mapped[date | None] = mapped_column(
-        Date,
-        nullable=True,
-    )
+    due_date: Mapped[date | None]
 
     priority: Mapped[PriorityEnum] = mapped_column(
         Integer,
         default=PriorityEnum.DEFAULT,
-        nullable=False,
     )
 
-    completed: Mapped[bool] = mapped_column(
-        Boolean,
-        default=False,
-        nullable=False,
-    )
+    completed: Mapped[bool] = mapped_column(default=False)
 
-    user_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
-    )
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
 
     user: Mapped["User"] = relationship(back_populates="tasks")
 
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        server_default=func.now(),
-    )
+    created_at: Mapped[created_at]
 
-    updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        server_default=func.now(),
-        onupdate=func.now(),
-    )
+    updated_at: Mapped[updated_at]
 
     __table_args__ = (
         CheckConstraint(

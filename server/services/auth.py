@@ -8,6 +8,7 @@ from app.error import (
     AuthError,
     DuplicateEmailError,
 )
+from app.models import AISettings
 from app.models.refresh_token import RefreshToken
 from app.models.user import User
 from app.schemas.user import CreateUserRequest
@@ -36,16 +37,13 @@ class AuthService:
         if user:
             raise DuplicateEmailError()
 
-        # hashed_password: str = await run_in_threadpool(
-        #     bcrypt_context.hash, create_user_request.password
-        # )
-
         hashed_password = bcrypt_context.hash(create_user_request.password)
 
         user = User(
             name=create_user_request.name,
             hashed_password=hashed_password,
             email=create_user_request.email,
+            ai_settings=AISettings(),
         )
 
         self.user_repository.add_user(db, user)

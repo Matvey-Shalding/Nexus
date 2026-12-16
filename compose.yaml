@@ -7,7 +7,7 @@ networks:
 
 services:
   db:
-    image: postgres:latest
+    image: postgres:18
     container_name: nexus-database
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -31,7 +31,7 @@ services:
       - app-net
     depends_on:
       - db
-    ports: 
+    ports:
       - "8000:8000"
 
   frontend:
@@ -45,5 +45,5 @@ services:
       - app-net
     depends_on:
       - backend
-    ports: 
+    ports:
       - "3000:3000"

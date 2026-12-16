@@ -1,16 +1,15 @@
 'use client';
 
+import { deleteAccount } from '../../api/deleteAccount';
+import { getLink } from '../../api/getLink';
+import { accountOptions } from '../../api/queries';
+import { SettingsTabTitle } from '../SettingsTabTitle';
 import { Button } from '@/shared/ui/button';
 import { TabsContent } from '@/shared/ui/tabs';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader, Send } from 'lucide-react';
 import React, { useEffect } from 'react';
 import { toast } from 'sonner';
-
-import { deleteAccount } from '../../api/deleteAccount';
-import { getAccount } from '../../api/getAccount';
-import { getLink } from '../../api/getLink';
-import { SettingsTabTitle } from '../SettingsTabTitle';
 
 interface Props {
 	className?: string;
@@ -33,18 +32,14 @@ export const SecurityTab: React.FC<Props> = ({}) => {
 		return () => clearTimeout(timeout);
 	}, [isGeneratingLink]);
 
-	const { data, isPending } = useQuery({
-		queryKey: ['account'],
-		queryFn: getAccount,
-		refetchInterval: 5_000,
-	});
+	const { data } = useQuery(accountOptions());
 
 	const { mutateAsync: disconnectAccount } = useMutation({
 		mutationKey: ['account'],
 		mutationFn: deleteAccount,
 		onSuccess: () => {
 			queryClient.invalidateQueries({
-				queryKey: ['account'],
+				queryKey: accountOptions().queryKey,
 			});
 		},
 	});
@@ -80,7 +75,6 @@ export const SecurityTab: React.FC<Props> = ({}) => {
 				title="Security"
 				subtitle="Manage account security options."
 			/>
-
 			<div className="rounded-xl border bg-card p-5">
 				<div className="flex items-center justify-between gap-4">
 					<div className="flex items-center gap-4">
