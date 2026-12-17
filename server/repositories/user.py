@@ -9,8 +9,7 @@ class UserRepository:
         return result.scalar_one_or_none()
 
     async def get_user_by_id(self, db: AsyncSession, id: int) -> User | None:
-        result = await db.execute(select(User).where(User.id == id))
-        return result.scalar_one_or_none()
+        return await db.get(User, id)
 
     def add_user(self, db: AsyncSession, user_model: User) -> User:
         db.add(user_model)

@@ -89,6 +89,16 @@ class InvalidTaskId(NotFoundError):
         super().__init__("Such task does not exist.")
 
 
+class InvalidUpdateTaskRequest(ValidationError):
+    def __init__(self):
+        super().__init__("Request for updating task can't be empty")
+
+
+class InvalidUpdateUserRequest(ValidationError):
+    def __init__(self):
+        super().__init__("Request for updating user can't be empty")
+
+
 class InvalidTelegramLink(ValidationError):
     def __init__(self):
         super().__init__("Telegram link is invalid.")

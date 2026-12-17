@@ -7,7 +7,9 @@ from app.types.sqlalchemy import created_at, primary_key, updated_at
 from sqlalchemy import (
     CheckConstraint,
     ForeignKey,
+    Index,
     Integer,
+    String,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -20,7 +22,7 @@ class Task(Base):
 
     id: Mapped[primary_key]
 
-    title: Mapped[str]
+    title: Mapped[str] = mapped_column(String(256))
 
     due_date: Mapped[date | None]
 
@@ -44,4 +46,5 @@ class Task(Base):
             "priority IN (0,1,2,3)",
             name="ck_task_priority",
         ),
+        Index("tasks_index", "user_id", "completed", "due_date"),
     )

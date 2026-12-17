@@ -7,6 +7,7 @@ from app.schemas.telegram_account import ConnectAccountRequest
 from repositories.telegram.account import TelegramAccountRepository
 from repositories.user import UserRepository
 from services.telegram.link import LinkService
+from sqlalchemy import exists, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 
@@ -67,7 +68,13 @@ class TelegramAccountService:
         await db.commit()
 
     async def get_by_telegram_user_id(self, db: AsyncSession, telegram_user_id: int):
-
         return await self.account_repository.get_by_telegram_user_id(
             db, telegram_user_id
         )
+
+    async def check_is_connected(self, db: AsyncSession, telegram_user_id: int) -> bool:
+        stmt = select(
+            exists().where(TelegramAccount.telegram_user_id == telegram_user_id)
+        )
+
+        return bool(await db.scalar(stmt))

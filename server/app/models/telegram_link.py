@@ -11,15 +11,17 @@ if TYPE_CHECKING:
 
 
 class TelegramLink(Base):
-    __tablename__: str = "telegram_links"
+    __tablename__ = "telegram_links"
 
     id: Mapped[primary_key]
 
-    token_hash: Mapped[str] = mapped_column(String(255))
+    token_hash: Mapped[str] = mapped_column(String(255), unique=True)
 
     user: Mapped["User"] = relationship(back_populates="telegram_links")
 
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
 
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 

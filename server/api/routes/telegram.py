@@ -1,11 +1,10 @@
-from fastapi import APIRouter
-from starlette import status
-
 from app.deps import db_dependency
 from app.schemas.link import LinkResponse
-from app.schemas.telegram_account import Account
+from app.schemas.telegram_account import GetAccountResponse
+from fastapi import APIRouter
 from services.telegram.account import TelegramAccountService
 from services.telegram.link import LinkService
+from starlette import status
 
 from .users import user_dependency
 
@@ -25,7 +24,7 @@ async def get_bot_link(user: user_dependency, db: db_dependency) -> LinkResponse
 
 
 @telegram_router.get(
-    "/account", status_code=status.HTTP_200_OK, response_model=Account | None
+    "/account", status_code=status.HTTP_200_OK, response_model=GetAccountResponse | None
 )
 async def get_account(db: db_dependency, current_user: user_dependency):
     return await telegram_account_service.get_by_user_id(db, current_user)

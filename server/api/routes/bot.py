@@ -1,10 +1,6 @@
 from typing import Literal
 
-from fastapi import APIRouter, Query
-from starlette import status
-
 from app.deps import db_dependency
-from app.error import AuthError
 from app.schemas.task import (
     CreateTaskRequest,
     TaskPaginationResponse,
@@ -16,12 +12,14 @@ from app.schemas.telegram_account import (
     ConfirmLinkResponse,
     ConnectAccountRequest,
 )
-from app.schemas.user import UserProfile
+from app.schemas.user import UserProfileResponse
 from dependencies.bot import bot_dependency, telegram_user_dependency
+from fastapi import APIRouter, Query
 from repositories.user import UserRepository
 from services.task.task_service import TaskRepository, TaskService
 from services.telegram.account import TelegramAccountService
 from services.user import UserService
+from starlette import status
 
 bot_router = APIRouter(prefix="/bot", tags=["bot"], dependencies=[bot_dependency])
 
@@ -66,8 +64,8 @@ async def get_telegram_account_by_telegram_user_id(
     db: db_dependency, telegram_user_id: int
 ) -> AccountExistsResponse:
     return AccountExistsResponse(
-        is_connected=bool(
-            await telegram_account_service.get_by_telegram_user_id(db, telegram_user_id)
+        is_connected=await telegram_account_service.check_is_connected(
+            db, telegram_user_id
         )
     )
 
@@ -79,7 +77,9 @@ async def delete_account_by_telegram_id(
     await telegram_account_service.delete_by_telegram_id(db, account.telegram_user_id)
 
 
-@bot_router.get("/profile", status_code=status.HTTP_200_OK, response_model=UserProfile)
+@bot_router.get(
+    "/profile", status_code=status.HTTP_200_OK, response_model=UserProfileResponse
+)
 async def get_user_profile(db: db_dependency, account: telegram_user_dependency):
     return await user_service.get_user_profile_by_telegram_account(db, account)
 
@@ -107,12 +107,7 @@ async def create_task(
     account: telegram_user_dependency,
     request: CreateTaskRequest,
 ):
-    user = await user_repository.get_user_by_id(db, account.user_id)
-
-    if not user:
-        raise AuthError()
-
-    await task_service.create_task(request=request, db=db, current_user=user)
+    await task_service.create_task(request=request, db=db, user_id=account.user_id)
 
 
 @bot_router.patch("/task/{task_id}", status_code=status.HTTP_200_OK)
@@ -122,11 +117,6 @@ async def update_task(
     account: telegram_user_dependency,
     request: UpdateTaskRequest,
 ):
-    user = await user_repository.get_user_by_id(db, account.user_id)
-
-    if not user:
-        raise AuthError()
-
     await task_service.update_task(
-        task_id=task_id, request=request, db=db, current_user=user
+        task_id=task_id, request=request, db=db, user_id=account.user_id
     )

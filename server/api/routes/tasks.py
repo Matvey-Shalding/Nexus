@@ -1,8 +1,5 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
-from starlette import status
-
 from app.deps import db_dependency
 from app.enums.task import TaskGroupBy, TaskSortBy, TaskSortOrder
 from app.models.user import User
@@ -13,7 +10,9 @@ from app.schemas.task import (
     UpdateTaskRequest,
 )
 from dependencies.user import get_current_user
+from fastapi import APIRouter, Depends
 from services.task.task_service import TaskService
+from starlette import status
 
 user_dependency = Annotated[User, Depends(get_current_user)]
 
@@ -30,7 +29,7 @@ async def create_task(
 ):
 
     return await task_service.create_task(
-        request=request, db=db, current_user=current_user
+        request=request, db=db, user_id=current_user.id
     )
 
 
@@ -45,7 +44,7 @@ async def update_task(
 ):
 
     return await task_service.update_task(
-        task_id=task_id, request=request, db=db, current_user=current_user
+        task_id=task_id, request=request, db=db, user_id=current_user.id
     )
 
 
@@ -53,7 +52,7 @@ async def update_task(
 async def delete_task(task_id: int, current_user: user_dependency, db: db_dependency):
 
     return await task_service.delete_task(
-        task_id=task_id, db=db, current_user=current_user
+        task_id=task_id, db=db, user_id=current_user.id
     )
 
 

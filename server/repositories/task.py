@@ -3,7 +3,7 @@ from datetime import date
 from typing import Any
 
 from app.models.task import Task
-from sqlalchemy import select
+from sqlalchemy import CursorResult, delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql import func
 
@@ -22,15 +22,31 @@ class TaskRepository:
 
         return res.scalar_one_or_none()
 
-    def update_task(self, task: Task, update_task_request: dict[str, Any]):
-        print(update_task_request.items())
-        for key, values in update_task_request.items():
-            setattr(task, key, values)
+    async def update_task(
+        self,
+        db: AsyncSession,
+        task_id: int,
+        user_id: int,
+        update_task_request: dict[str, Any],
+    ) -> Task | None:
+        stmt = (
+            update(Task)
+            .where(Task.id == task_id, Task.user_id == user_id)
+            .values(**update_task_request)
+            .returning(Task)
+        )
 
-        return task
+        return (await db.execute(stmt)).scalar_one_or_none()
 
-    async def delete_task(self, db: AsyncSession, task: Task):
-        await db.delete(task)
+    async def delete_task(self, db: AsyncSession, task_id: int, user_id: int) -> int:
+        res = await db.execute(
+            delete(Task).where(Task.user_id == user_id, Task.id == task_id)
+        )
+
+        if isinstance(res, CursorResult):
+            return res.rowcount
+
+        return 0
 
     async def get_tasks(self, db: AsyncSession, user_id: int):
         return (
@@ -47,25 +63,20 @@ class TaskRepository:
         limit: int,
         today_only: bool = True,
     ) -> tuple[Sequence[Task], int]:
-        offset_value: int = max(0, page) * limit
-
-        filters = (
-            select(Task).where(Task.user_id == user_id).where(Task.completed == False)
-        )
+        conditions = [Task.user_id == user_id, Task.completed == False]
 
         if today_only:
-            filters = filters.where(Task.due_date.is_not(None)).where(
-                Task.due_date <= date.today()
-            )
+            conditions.append(Task.due_date.is_not(None))
+            conditions.append(Task.due_date <= date.today())
+
+        offset_value: int = max(0, page) * limit
 
         tasks = (
             (
                 await db.execute(
-                    filters.order_by(
-                        Task.due_date.asc().nulls_last(),
-                        Task.priority.desc(),
-                        Task.id.asc(),
-                    )
+                    select(Task)
+                    .where(*conditions)
+                    .order_by(Task.due_date.asc().nulls_first(), Task.id)
                     .limit(limit)
                     .offset(offset_value)
                 )
@@ -74,8 +85,9 @@ class TaskRepository:
             .all()
         )
 
-        count_stmt = select(func.count()).select_from(filters.subquery())
-        total_count = (await db.execute(count_stmt)).scalar_one()
+        total_count = (
+            await db.execute(select(func.count()).where(*conditions))
+        ).scalar_one()
 
         return tasks, total_count
 
