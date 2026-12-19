@@ -1,16 +1,16 @@
 from contextlib import asynccontextmanager
 
-from dotenv import load_dotenv
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import text
-
+from api.routes.ai import ai_router
 from api.routes.auth import auth_router
 from api.routes.bot import bot_router
 from api.routes.tasks import tasks_router
 from api.routes.telegram import telegram_router
 from api.routes.users import users_router
 from app.database import engine
+from dotenv import load_dotenv
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 
 # enable .env configuration
 
@@ -53,3 +53,4 @@ app.include_router(router=users_router)
 app.include_router(router=tasks_router)
 app.include_router(router=telegram_router)
 app.include_router(router=bot_router)
+app.include_router(router=ai_router)

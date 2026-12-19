@@ -89,6 +89,16 @@ class InvalidTaskId(NotFoundError):
         super().__init__("Such task does not exist.")
 
 
+class InvalidProviderSlug(NotFoundError):
+    def __init__(self):
+        super().__init__("Such provider does not exist")
+
+
+class InvalidConnectProviderRequest(ValidationError):
+    def __init__(self):
+        super().__init__("Request is missing a required field")
+
+
 class InvalidUpdateTaskRequest(ValidationError):
     def __init__(self):
         super().__init__("Request for updating task can't be empty")

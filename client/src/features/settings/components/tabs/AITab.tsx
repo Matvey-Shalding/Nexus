@@ -1,17 +1,24 @@
+'use client';
+
+import { providerOptions } from '../../api/queries';
+import { Provider } from '../Provider';
 import { SettingsTabTitle } from '../SettingsTabTitle';
 import { Alert, AlertDescription } from '@/shared/ui/alert';
-import { Badge } from '@/shared/ui/badge';
-import { Button } from '@/shared/ui/button';
 import { TabsContent } from '@/shared/ui/tabs';
-import { Lock, Send } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { Lock } from 'lucide-react';
 import React from 'react';
 
 interface Props {
 	className?: string;
 }
 export const AITab: React.FC<Props> = ({}) => {
-	const isConnected = true;
-	const apiKey = 'asjha;lhjagl;jgakl;ja';
+	const { data: providers } = useQuery(providerOptions());
+
+	if (!providers) {
+		return;
+	}
+
 	return (
 		<TabsContent value="ai">
 			<SettingsTabTitle
@@ -28,48 +35,12 @@ export const AITab: React.FC<Props> = ({}) => {
 						requests route directly to the model providers
 					</AlertDescription>
 				</Alert>
-				<div className="rounded-xl border bg-card p-5">
-					<div className="flex items-center justify-between gap-4">
-						<div className="flex items-center gap-4">
-							<div className="flex size-10 shrink-0 items-center justify-center rounded-lg border bg-muted">
-								<Send className="size-5" />
-							</div>
-
-							<div>
-								<h3 className="font-medium">Google Gemini</h3>
-								<p className="text-sm text-muted-foreground">Power nexus with google gemini models</p>
-								<div className="flex items-center gap-x-2">
-									<span className="text-xs text-muted-foreground">{apiKey}</span>
-									<Badge className="bg-green-400/15 text-green-600 text-xs">Connected</Badge>
-									<div className="flex items-center gap-x-1">
-										<div className="bg-green-600 rounded-full size-3"></div>
-										<span className="text-xs">Active</span>
-									</div>
-								</div>
-							</div>
-						</div>
-
-						{isConnected ? (
-							<div className="flex flex-col gap-y-2">
-								<Button
-									className="self-end"
-									variant="outline"
-								>
-									Test connection
-								</Button>
-
-								<Button
-									className="self-end"
-									variant="secondary"
-								>
-									Disconnect
-								</Button>
-							</div>
-						) : (
-							<Button size="lg">Connect API key</Button>
-						)}
-					</div>
-				</div>
+				{providers.map(provider => (
+					<Provider
+						key={provider.slug}
+						{...provider}
+					/>
+				))}
 			</div>
 		</TabsContent>
 	);

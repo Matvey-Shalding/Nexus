@@ -1,12 +1,12 @@
-from fastapi import APIRouter, Cookie, HTTPException, Response
-from starlette import status
-
 from app.config import Environment, settings
 from app.deps import db_dependency
 from app.error import AuthError, NoLoginError
 from app.schemas.auth import Session
 from app.schemas.user import CreateUserRequest, LoginUserRequest
+from fastapi import APIRouter, Cookie, Response
+from fastapi.responses import JSONResponse
 from services.auth import AuthService
+from starlette import status
 
 auth_router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -46,7 +46,7 @@ async def register(
 
     _set_auth_cookie(refresh_token, response)
 
-    return {"access_token": access_token, "token_type": "Bearer"}
+    return Session(access_token=access_token, token_type="Bearer")
 
 
 @auth_router.post("/login", status_code=status.HTTP_200_OK, response_model=Session)
@@ -65,27 +65,26 @@ async def login(
 
     _set_auth_cookie(refresh_token, response)
 
-    return {"access_token": access_token, "token_type": "Bearer"}
+    return Session(access_token=access_token, token_type="Bearer")
 
 
 @auth_router.post("/refresh", response_model=Session, status_code=status.HTTP_200_OK)
-async def refresh(
-    db: db_dependency, response: Response, refresh_token: str | None = Cookie(None)
-):
+async def refresh(db: db_dependency, refresh_token: str | None = Cookie(None)):
+    if not refresh_token:
+        raise NoLoginError()
 
     try:
-        if not refresh_token:
-            raise NoLoginError
-
         access_token: str = await service.refresh(db, refresh_token)
+    except AuthError as exc:
+        error_response = JSONResponse(
+            status_code=exc.status_code,
+            content={"detail": exc.detail},
+            headers=exc.headers,
+        )
+        _clear_auth_cookie(error_response)
+        return error_response
 
-        return {"access_token": access_token, "token_type": "Bearer"}
-
-    except HTTPException:
-        if refresh_token:
-            _clear_auth_cookie(response)
-
-        raise AuthError()
+    return Session(access_token=access_token, token_type="Bearer")
 
 
 @auth_router.post("/logout", status_code=status.HTTP_200_OK)

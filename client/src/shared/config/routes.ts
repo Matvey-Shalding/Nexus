@@ -23,6 +23,7 @@ export const ApiRoutes = {
 	REFRESH: `${AUTH_PREFIX}/refresh`,
 	USER: '/users/me',
 	TASKS: '/tasks/',
-	LINK: "/telegram/link",
-	ACCOUNT: "/telegram/account"
+	LINK: '/telegram/link',
+	ACCOUNT: '/telegram/account',
+	PROVIDERS: '/ai/providers',
 } as const;

@@ -8,7 +8,6 @@ from app.error import (
     AuthError,
     DuplicateEmailError,
 )
-from app.models import AISettings
 from app.models.refresh_token import RefreshToken
 from app.models.user import User
 from app.schemas.user import CreateUserRequest
@@ -29,7 +28,6 @@ class AuthService:
         db: AsyncSession,
         create_user_request: CreateUserRequest,
     ) -> User:
-
         user = await self.user_repository.get_user_by_email(
             db=db, email=create_user_request.email
         )
@@ -43,7 +41,6 @@ class AuthService:
             name=create_user_request.name,
             hashed_password=hashed_password,
             email=create_user_request.email,
-            ai_settings=AISettings(),
         )
 
         self.user_repository.add_user(db, user)
@@ -60,7 +57,6 @@ class AuthService:
         email: str,
         password: str,
     ) -> User | None:
-
         user = await self.user_repository.get_user_by_email(db, email=email)
 
         if not user:
@@ -85,9 +81,9 @@ class AuthService:
             user_id: int | None = payload.get("id")
 
             if user_id is None:
-                raise AuthError
+                raise AuthError()
         except JWTError:
-            raise AuthError
+            raise AuthError()
 
         return await self.user_repository.get_user_by_id(
             db=db,
@@ -142,7 +138,6 @@ class AuthService:
         db: AsyncSession,
         refresh_token: str,
     ) -> str:
-
         refresh_token_hashed = self.hash_token(refresh_token)
 
         db_token = await self.refresh_token_repository.get_by_token(
@@ -150,19 +145,18 @@ class AuthService:
         )
 
         if not db_token:
-            raise AuthError
+            raise AuthError()
 
         if db_token.expires_at < datetime.now(UTC):
             await self.refresh_token_repository.delete_by_user_id(db, db_token.user_id)
 
             await db.commit()
 
-            raise AuthError
+            raise AuthError()
 
         return self.create_access_token(user_id=db_token.user_id)
 
     async def logout(self, db: AsyncSession, refresh_token: str) -> None:
-
         hashed_token = self.hash_token(refresh_token)
 
         await self.refresh_token_repository.delete_by_token(db, hashed_token)

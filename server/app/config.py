@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     AUTH_SECRET_KEY: str = Field(...)
     AUTH_ALGORITHM: str = Field(...)
     DATABASE_URL: str = Field(...)
+    FERNET_KEY: str = Field(...)
     ENVIRONMENT: Environment = Environment.DEVELOPMENT
     TELEGRAM_BOT_ID: str = Field(...)
     TELEGRAM_BOT_NAME: str = Field(...)
