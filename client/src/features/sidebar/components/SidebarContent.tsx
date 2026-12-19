@@ -1,17 +1,13 @@
-import React from 'react';
-
-import { SidebarContent as Content, SidebarGroup, SidebarGroupLabel } from '../../../shared/ui/sidebar';
+'use client';
 
 import { SidebarNavigation } from './SidebarNavigation';
+import { SidebarContent as Content, SidebarGroup } from '@/shared/ui/sidebar';
+import React from 'react';
 
-interface Props {
-	className?: string;
-}
-export const SidebarContent: React.FC<Props> = ({}) => {
+export const SidebarContent: React.FC = () => {
 	return (
 		<Content>
-			<SidebarGroup className="space-y-0">
-				<SidebarGroupLabel className="text-base">Workspace</SidebarGroupLabel>
+			<SidebarGroup className="p-2">
 				<SidebarNavigation />
 			</SidebarGroup>
 		</Content>

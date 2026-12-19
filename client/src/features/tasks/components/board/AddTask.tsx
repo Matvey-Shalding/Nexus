@@ -1,22 +1,19 @@
 'use client';
 
-import { cn } from '@/lib/utils';
-import { Calendar } from '@/shared/components/Calendar';
-import { Button } from '@/shared/ui/button';
-import { Checkbox } from '@/shared/ui/checkbox';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/shared/ui/dropdown-menu';
-import { Textarea } from '@/shared/ui/textarea';
-import { CheckCheck, GripVertical, Plus, Trash } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
-import React from 'react';
-
 import { useAddTaskController } from '../../hooks/useAddTaskController';
 import { TPriority } from '../../types/Priority';
 import { ITaskGroupDefaultValues } from '../../types/Task';
 import { formatPriority } from '../../utils/formatPriority';
-import { priorityStyles } from '../../utils/getPriorityStyles';
-
+import { getPriorityStyles, priorityStyles } from '../../utils/getPriorityStyles';
 import { TaskLayout } from './TaskLayout';
+import { cn } from '@/lib/utils';
+import { Calendar } from '@/shared/components/Calendar';
+import { Checkbox } from '@/shared/ui/checkbox';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/shared/ui/dropdown-menu';
+import { Textarea } from '@/shared/ui/textarea';
+import { Check, GripVertical, Plus, Trash2 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import React from 'react';
 
 interface Props {
 	className?: string;
@@ -58,87 +55,56 @@ export const AddTask: React.FC<Props> = ({ defaultValues }) => {
 					transition={{ duration: 0.15, ease: 'easeOut' }}
 					className="w-full"
 				>
-					<Button
-						variant="ghost"
+					<button
+						type="button"
 						onClick={() => setMode('focused')}
-						className="
-          group flex w-full items-center justify-start gap-x-2.5
-          h-auto rounded-lg border border-dashed border-border p-3
-          bg-transparent hover:bg-muted/10 hover:border-border/80
-          shadow-xl shadow-black/20
-          transition-all duration-150 active:scale-[0.99]
-        "
+						className="border-border-subtle text-text-subtle hover:border-border-strong hover:bg-surface-hover/60 hover:text-text-primary flex w-full items-center gap-2 rounded-lg border border-dashed px-3 py-2 text-sm transition-colors"
 					>
-						<div className="flex h-fit items-center gap-x-0.5">
-							<Plus
-								className="
-              size-6 text-muted-foreground/60
-              transition-transform duration-150
-              group-hover:scale-103 group-hover:text-foreground
-            "
-							/>
-						</div>
-
-						<span
-							className="
-            font-heading text-lg/tight font-medium text-muted-foreground/70
-            transition-colors duration-150
-            group-hover:text-foreground
-          "
-						>
-							Add task...
-						</span>
-					</Button>
+						<Plus className="size-4" />
+						<span>Add task</span>
+					</button>
 				</motion.div>
 			) : (
 				<motion.div
 					key="add-task-wrapper"
-					initial={{ opacity: 0, y: -4, scale: 0.99 }}
-					animate={{ opacity: 1, y: 0, scale: 1 }}
-					exit={{ opacity: 0, y: -4, scale: 0.99 }}
+					initial={{ opacity: 0, y: -4 }}
+					animate={{ opacity: 1, y: 0 }}
+					exit={{ opacity: 0, y: -4 }}
 					transition={{ duration: 0.15, ease: 'easeOut' }}
 				>
 					<TaskLayout
 						disableAnimation
 						taskRef={taskRef}
 					>
-						<div className="flex gap-x-2.5">
-							<div className="flex h-fit items-center gap-x-0.5">
-								<div className="px-1 rounded-lg transition-colors duration-150 cursor-not-allowed">
-									<GripVertical className="size-6 text-muted-foreground opacity-50" />
+						<div className="flex items-start gap-2">
+							<div className="flex shrink-0 items-center gap-1 pt-0.5">
+								<div className="text-text-subtle flex size-4 cursor-not-allowed items-center justify-center opacity-40">
+									<GripVertical className="size-3.5" />
 								</div>
 
 								<Checkbox
 									disabled
-									className="size-6"
+									className="size-4"
 								/>
 							</div>
 
 							<Textarea
 								autoCapitalize="on"
 								autoFocus
+								placeholder="Task title..."
 								value={title}
 								onChange={e => handleTitleUpdate(e.target.value)}
-								className="font-heading! rounded-none border-none bg-transparent p-0 text-lg/tight! font-medium transition-colors focus-visible:ring-0 align-middle"
+								className="text-text-primary min-h-0 flex-1 rounded-none border-none bg-transparent p-0 text-sm leading-snug font-medium focus-visible:border-none focus-visible:ring-0"
 							/>
 						</div>
-						<div className="flex items-center justify-between basis-full">
-							<div className="flex items-center gap-x-2.5">
+
+						<div className="flex items-center justify-between gap-2 pl-5">
+							<div className="flex min-w-0 flex-wrap items-center gap-1.5">
 								<DropdownMenu
 									open={datePopupOpen}
 									onOpenChange={setDatePopupOpen}
 								>
-									<DropdownMenuTrigger
-										className={cn(
-											'grid place-content-center rounded-md border border-border px-3 py-0.5',
-											'font-heading text-lg font-medium',
-											'transition-[background-color,transform,opacity] duration-150',
-											'hover:bg-muted/40',
-											'active:scale-[0.98]',
-											'data-[state=open]:bg-muted/60',
-											'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
-										)}
-									>
+									<DropdownMenuTrigger className="text-text-muted hover:bg-surface-hover hover:text-text-primary flex items-center rounded-md px-2 py-0.5 text-xs font-medium transition-colors outline-none">
 										<span>{formattedDate}</span>
 									</DropdownMenuTrigger>
 
@@ -156,18 +122,15 @@ export const AddTask: React.FC<Props> = ({ defaultValues }) => {
 										/>
 									</DropdownMenuContent>
 								</DropdownMenu>
+
 								<DropdownMenu
 									open={priorityPopupOpen}
 									onOpenChange={setPriorityPopupOpen}
 								>
 									<DropdownMenuTrigger
 										className={cn(
-											'flex items-center justify-center rounded-md px-3 py-0.5 text-lg',
-											'transition-[background-color,transform,opacity] duration-150',
-											'hover:bg-muted/40',
-											'active:scale-[0.98]',
-											'data-[state=open]:bg-muted/60',
-											'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
+											'hover:bg-surface-hover flex items-center rounded-md px-2 py-0.5 text-xs transition-colors outline-none',
+											priority !== 0 && 'font-medium',
 											styleClass,
 										)}
 									>
@@ -179,41 +142,47 @@ export const AddTask: React.FC<Props> = ({ defaultValues }) => {
 											e.preventDefault();
 											e.stopPropagation();
 										}}
-										className="bg-popover/90 flex min-w-44 flex-col gap-2 p-3"
+										className="flex min-w-44 flex-col gap-1 p-1.5"
 									>
 										{Object.keys(priorityStyles).map(key => {
-											const current_priority = Number(key) as TPriority;
+											const currentPriority = Number(key) as TPriority;
+											const isSelected = currentPriority === priority;
 
 											return (
-												<Button
+												<button
 													key={key}
-													size="sm"
-													onClick={() => handlePriorityUpdate(current_priority)}
-													className={cn(
-														'relative justify-start rounded-lg px-3 pr-9 text-base transition-colors',
-														priorityStyles[current_priority],
-													)}
+													type="button"
+													onClick={() => handlePriorityUpdate(currentPriority)}
+													className="hover:bg-surface-hover flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-sm transition-colors"
 												>
-													{formatPriority(current_priority)}
-
-													{current_priority === priority && <CheckCheck className="absolute right-3 size-4" />}
-												</Button>
+													{currentPriority === 0 ? (
+														<span className="text-text-subtle">{formatPriority(currentPriority)}</span>
+													) : (
+														<span
+															className={cn(
+																'inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium',
+																getPriorityStyles(currentPriority),
+															)}
+														>
+															{formatPriority(currentPriority)}
+														</span>
+													)}
+													{isSelected && <Check className="text-accent size-4" />}
+												</button>
 											);
 										})}
 									</DropdownMenuContent>
 								</DropdownMenu>
 							</div>
-							<Trash
+
+							<button
+								type="button"
 								onClick={() => reset()}
-								className="
-									size-6
-									text-muted-foreground
-									transition-[color,transform] duration-150
-									hover:text-destructive
-									hover:scale-105
-									active:scale-95
-								"
-							/>
+								aria-label="Discard task"
+								className="text-text-subtle hover:bg-danger-subtle hover:text-danger flex size-6 shrink-0 items-center justify-center rounded-lg transition-colors"
+							>
+								<Trash2 className="size-3.5" />
+							</button>
 						</div>
 					</TaskLayout>
 				</motion.div>

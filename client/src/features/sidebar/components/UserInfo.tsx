@@ -1,41 +1,41 @@
 'use client';
 
-import { getCurrentUser } from '@/features/auth';
+import { userOptions } from '../api/queries';
 import { cn } from '@/lib/utils';
+import { Avatar } from '@/shared/ui/avatar';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 
-import { Avatar } from '../../../shared/ui/avatar';
-
 interface Props {
 	className?: string;
-	open: boolean;
+	showDetails?: boolean;
 }
 
-export const UserInfo: React.FC<Props> = ({ className, open }) => {
+export const UserInfo: React.FC<Props> = ({ className, showDetails = true }) => {
 	const { data: user, isPending } = useQuery({
-		queryKey: ['user'],
-		queryFn: getCurrentUser,
+		...userOptions,
 		select: data => data.data,
 	});
 
 	return (
-		<div className={cn('flex items-center gap-2 py-1.5 text-left text-sm', className, !open && 'gap-x-3')}>
-			<Avatar className={cn(!open && 'translate-x-1.5')} />
-			<div className="grid flex-1 text-left text-sm leading-tight">
-				{isPending ? (
-					<div className="flex flex-col gap-y-1">
-						<Skeleton className="min-h-4.5 w-25" />
-						<Skeleton className="min-h-3.5 w-38" />
-					</div>
-				) : (
-					<>
-						<span className="truncate font-medium">{user?.name}</span>
-						<span className="truncate text-xs">{user?.email}</span>
-					</>
-				)}
-			</div>
+		<div className={cn('flex min-w-0 items-center gap-2.5 text-left text-sm', className)}>
+			<Avatar />
+			{showDetails && (
+				<div className="grid min-w-0 flex-1 text-left leading-tight">
+					{isPending ? (
+						<div className="flex flex-col gap-1">
+							<Skeleton className="h-3.5 w-24" />
+							<Skeleton className="h-3 w-32" />
+						</div>
+					) : (
+						<>
+							<span className="text-text-primary truncate text-sm font-medium">{user?.name}</span>
+							<span className="text-text-subtle truncate text-xs">{user?.email}</span>
+						</>
+					)}
+				</div>
+			)}
 		</div>
 	);
 };

@@ -1,24 +1,19 @@
 'use client';
 
+import { taskGroupByOptions, taskSortByOptions, taskSortOrderOptions, taskViewOptions } from '../config/taskViewConfig';
+import { TaskViewState } from '../store/task.store';
+import { TaskViewSelectorFilter } from './TaskViewSelectorFilter';
 import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
 import { Separator } from '@/shared/ui/separator';
-import { ChevronDown, Layers3, ListOrdered, MonitorCog, SortAsc } from 'lucide-react';
+import { ChevronDown, Layers3, ListOrdered, SlidersHorizontal, SortAsc } from 'lucide-react';
 import { motion } from 'motion/react';
 import React from 'react';
 
-import { taskGroupByOptions, taskSortByOptions, taskSortOrderOptions, taskViewOptions } from '../config/taskViewConfig';
-import { TASK_VIEW } from '../types/TaskView';
-
-import { useTaskView } from './KanbanProvider';
-import { TaskViewSelectorFilter } from './TaskViewSelectorFilter';
-
-export const TaskViewSelector: React.FC = () => {
+export const TaskViewSelector = ({ state }: { state: TaskViewState }) => {
 	const [open, setOpen] = React.useState(false);
 
-	const { taskView, setTaskView, groupBy, setGroupBy, sortBy, setSortBy, sortOrder, setSortOrder } = useTaskView(
-		state => state,
-	);
+	const { taskView, setTaskView, groupBy, setGroupBy, sortBy, setSortBy, sortOrder, setSortOrder } = state;
 
 	return (
 		<Popover
@@ -27,49 +22,30 @@ export const TaskViewSelector: React.FC = () => {
 		>
 			<PopoverTrigger
 				className={cn(
-					'flex items-center gap-2 rounded-lg border border-border px-3 py-2.5',
-					'text-sm font-medium',
-					'transition-colors duration-150',
-					'hover:bg-muted/50',
-					'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
-					open && 'bg-muted/50',
+					'border-border-subtle bg-surface text-text-primary flex h-8 items-center gap-1.5 rounded-lg border px-2.5',
+					'text-sm font-medium transition-colors',
+					'hover:border-border-strong hover:bg-surface-hover',
+					'focus-visible:ring-accent/40 focus-visible:ring-2 focus-visible:outline-none',
+					open && 'border-border-strong bg-surface-hover',
 				)}
 			>
-				<MonitorCog className="size-4.5 text-muted-foreground" />
-
-				<span className="font-medium">View</span>
-
+				<SlidersHorizontal className="text-text-muted size-3.5" />
+				<span>View</span>
 				<ChevronDown
-					className={cn('size-4 text-muted-foreground transition-transform duration-200', open && 'rotate-180')}
+					className={cn('text-text-subtle size-3.5 transition-transform duration-200', open && 'rotate-180')}
 				/>
 			</PopoverTrigger>
 
 			<PopoverContent
 				align="end"
 				sideOffset={8}
-				className="w-72 rounded-xl p-4 shadow-xl ring-1 ring-foreground/5"
+				className="w-72 p-4 shadow-xl"
 			>
 				<div className="flex flex-col gap-4">
-					{/* View */}
 					<section className="flex flex-col gap-2">
-						<div className="flex items-center justify-between px-0.5">
-							<span className="font-heading text-base font-semibold">View</span>
-						</div>
+						<span className="text-text-muted px-0.5 text-xs font-medium">Layout</span>
 
-						<div className="relative grid grid-cols-2 rounded-xl bg-muted/70 p-1">
-							<motion.div
-								layout
-								animate={{
-									x: taskView === TASK_VIEW.BOARD ? '100%' : '0%',
-								}}
-								transition={{
-									type: 'spring',
-									stiffness: 500,
-									damping: 35,
-								}}
-								className="absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg bg-popover/90 shadow-sm"
-							/>
-
+						<div className="bg-canvas border-border-subtle grid grid-cols-2 gap-1 rounded-lg border p-1">
 							{taskViewOptions.map(option => {
 								const isActive = taskView === option.value;
 
@@ -79,15 +55,21 @@ export const TaskViewSelector: React.FC = () => {
 										type="button"
 										onClick={() => setTaskView(option.value)}
 										className={cn(
-											'relative z-10 flex h-11 items-center justify-center gap-2 rounded-lg',
-											'text-sm font-medium',
-											'transition-colors duration-150',
-											'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
-											isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
+											'relative flex h-8 items-center justify-center gap-1.5 rounded-md',
+											'text-sm font-medium transition-colors',
+											'focus-visible:ring-accent/40 focus-visible:ring-2 focus-visible:outline-none',
+											isActive ? 'text-text-primary' : 'text-text-muted hover:text-text-primary',
 										)}
 									>
-										<option.icon className="size-4" />
-										<span>{option.label}</span>
+										{isActive && (
+											<motion.span
+												layoutId="task-view-active-pill"
+												transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+												className="bg-surface-hover absolute inset-0 rounded-md"
+											/>
+										)}
+										<option.icon className="relative z-10 size-3.5" />
+										<span className="relative z-10">{option.label}</span>
 									</button>
 								);
 							})}
@@ -96,7 +78,6 @@ export const TaskViewSelector: React.FC = () => {
 
 					<Separator />
 
-					{/* Filters */}
 					<section className="flex flex-col gap-3">
 						<TaskViewSelectorFilter
 							title="Group by"

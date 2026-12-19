@@ -21,9 +21,9 @@ const layoutVariants = {
 };
 
 const contentVariants = {
-	initial: { opacity: 0, y: -8, scale: 0.98 },
-	animate: { opacity: 1, y: 0, scale: 1 },
-	exit: { opacity: 0, y: 8, scale: 0.98 },
+	initial: { opacity: 0, y: -6 },
+	animate: { opacity: 1, y: 0 },
+	exit: { opacity: 0, y: 6 },
 };
 
 export const TaskLayout = forwardRef<HTMLDivElement, Props>(
@@ -34,19 +34,20 @@ export const TaskLayout = forwardRef<HTMLDivElement, Props>(
 		const mergedRef = useMergedRefs(taskRef, ref);
 
 		const className = cn(
-			'grid min-h-14 w-full grid-cols-[6fr_3fr_2.5fr_0.6fr] border-b border-border pl-2.5 group/task transition-all duration-200',
-			isCompleted && 'bg-muted/20',
-			isDragging && 'scale-[0.95] opacity-60 border-dashed border-muted-foreground/40 pointer-events-none',
+			'group/task border-border-subtle grid min-h-11 w-full grid-cols-12 items-center gap-2 border-b px-2 py-1.5 transition-colors',
+			!isCompleted && 'hover:bg-surface/60',
+			isCompleted && 'opacity-50',
+			isDragging && 'border-border-strong bg-surface/80 pointer-events-none scale-95 border-dashed opacity-60',
 		);
 
 		if (isDropPreview) {
 			return (
 				<motion.div
 					initial={{ height: 0, opacity: 0 }}
-					animate={{ height: '56px', opacity: 1 }}
+					animate={{ height: '44px', opacity: 1 }}
 					exit={{ height: 0, opacity: 0 }}
 					transition={{ duration: 0.2, ease: 'easeOut' }}
-					className={cn('w-full border-b border-dashed border-primary/40 bg-primary/15', isCompleted && 'bg-muted/20')}
+					className="border-accent/40 bg-accent-subtle w-full border-b border-dashed"
 				/>
 			);
 		}

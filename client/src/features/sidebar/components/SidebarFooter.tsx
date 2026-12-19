@@ -1,44 +1,44 @@
 'use client';
 
-import { SettingsModal } from '@/features/settings';
-import { TabValue } from '@/features/settings/config/settingsTabs';
-import { SidebarFooter as Footer, SidebarMenu, useSidebar } from '@/shared/ui/sidebar';
-import { useSearchParams } from 'next/navigation';
-import React, { useState } from 'react';
-
 import { LogoutDialog } from './LogoutDialog';
 import { UserDropdown } from './UserDropdown';
+import { Routes } from '@/shared/config/routes';
+import { SidebarFooter as Footer, SidebarMenu, useSidebar } from '@/shared/ui/sidebar';
+import { useRouter, useSearchParams } from 'next/navigation';
+import React, { Suspense, useEffect, useState } from 'react';
+
+function TelegramConnectRedirect() {
+	const searchParams = useSearchParams();
+	const router = useRouter();
+	const shouldConnectTelegram = searchParams.get('connect') === 'telegram';
+
+	useEffect(() => {
+		if (shouldConnectTelegram) {
+			router.replace(Routes.SETTINGS_TELEGRAM);
+		}
+	}, [router, shouldConnectTelegram]);
+
+	return null;
+}
 
 export const SidebarFooter: React.FC = () => {
 	const { isMobile, open } = useSidebar();
-	const searchParams = useSearchParams();
-
-	const shouldConnectTelegram = searchParams.get('connect') == 'telegram';
-
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-	const [tab, setTab] = useState<TabValue>(shouldConnectTelegram ? 'security' : 'general');
-
-	const [isModalOpen, setIsModalOpen] = useState(shouldConnectTelegram);
-
 	return (
-		<Footer>
+		<Footer className="border-border-subtle border-t p-2">
+			<Suspense fallback={null}>
+				<TelegramConnectRedirect />
+			</Suspense>
 			<SidebarMenu>
 				<UserDropdown
 					open={open}
 					isMobile={isMobile}
 					setIsDialogOpen={setIsDialogOpen}
-					setIsModalOpen={setIsModalOpen}
 				/>
 				<LogoutDialog
 					isDialogOpen={isDialogOpen}
 					setIsDialogOpen={setIsDialogOpen}
-				/>
-				<SettingsModal
-					tab={tab}
-					setTab={setTab}
-					isOpen={isModalOpen}
-					setIsOpen={setIsModalOpen}
 				/>
 			</SidebarMenu>
 		</Footer>

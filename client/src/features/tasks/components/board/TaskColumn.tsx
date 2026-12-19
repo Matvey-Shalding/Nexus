@@ -1,16 +1,15 @@
 'use client';
 
+import { DND_KIT_TYPES } from '../../config/dnd-kit';
+import { ITask, ITaskGroupDefaultValues } from '../../types/Task';
+import { formatGroupTitle } from '../../utils/formatGroupTitle';
+import { Board } from './Board';
+import { TaskLayout } from './TaskLayout';
 import { cn } from '@/lib/utils';
 import { CollisionPriority } from '@dnd-kit/abstract';
 import { useDragOperation, useDroppable } from '@dnd-kit/react';
 import { AnimatePresence } from 'motion/react';
-import React, { useEffect } from 'react';
-
-import { DND_KIT_TYPES } from '../../config/dnd-kit';
-import { ITask, ITaskGroupDefaultValues } from '../../types/Task';
-
-import { Board } from './Board';
-import { TaskLayout } from './TaskLayout';
+import React from 'react';
 
 interface Props {
 	className?: string;
@@ -34,29 +33,27 @@ export const TaskColumn: React.FC<Props> = ({ title, tasks, creationEnabled, def
 	});
 
 	const { source } = useDragOperation();
-
-	const columnRef = React.useRef<HTMLDivElement>(null);
-
-	useEffect(() => {
-		if (columnRef.current) {
-			const top = columnRef.current.getBoundingClientRect().top;
-
-			columnRef.current.style.setProperty('min-height', `${window.innerHeight - top}px`);
-		}
-	}, [columnRef]);
+	const { label, isOverdue } = formatGroupTitle(id, title);
 
 	return (
 		<div
-			ref={columnRef}
-			className={cn('flex w-full flex-col gap-y-4 transition-colors duration-150 overflow-x-visible min-w-78 pb-4')}
+			className={cn(
+				'border-border-subtle bg-surface/40 flex min-w-72 flex-1 flex-col gap-3 rounded-xl border p-3 transition-colors',
+				source && isDropTarget && source.data.groupId !== id && 'border-accent/40 bg-accent-subtle/30',
+			)}
 		>
-			<div className="flex items-end gap-x-2 border-border border-b py-3 pl-2.5 mr-3">
-				<span className={cn('font-heading text-xl font-medium')}>{title}</span>
-				<span className="text-muted-foreground">{tasks.length}</span>
+			<div className="flex items-center justify-between px-1 py-0.5">
+				<div className="flex items-center gap-2">
+					<span className={cn('text-sm font-semibold', isOverdue ? 'text-danger/80' : 'text-text-primary')}>
+						{label}
+					</span>
+					<span className="text-text-subtle text-xs tabular-nums">{tasks.length}</span>
+				</div>
 			</div>
+
 			<div
 				ref={droppableRef}
-				className="overflow-y-auto flex flex-col gap-y-4 pr-3 basis-full min-h-full"
+				className="flex min-h-24 flex-1 flex-col gap-2.5"
 			>
 				<AnimatePresence initial={false}>
 					{tasks.map(task => (

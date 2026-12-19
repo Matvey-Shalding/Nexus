@@ -4,20 +4,15 @@ import { deleteAccount } from '../../api/deleteAccount';
 import { getLink } from '../../api/getLink';
 import { accountOptions } from '../../api/queries';
 import { SettingsTabTitle } from '../SettingsTabTitle';
+import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
-import { TabsContent } from '@/shared/ui/tabs';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader, Send } from 'lucide-react';
 import React, { useEffect } from 'react';
 import { toast } from 'sonner';
 
-interface Props {
-	className?: string;
-}
-
-export const SecurityTab: React.FC<Props> = ({}) => {
+export const TelegramTab: React.FC = () => {
 	const queryClient = useQueryClient();
-
 	const [isGeneratingLink, setIsGeneratingLink] = React.useState(false);
 
 	useEffect(() => {
@@ -46,8 +41,8 @@ export const SecurityTab: React.FC<Props> = ({}) => {
 
 	const { mutate: generateLink } = useMutation({
 		mutationFn: getLink,
-		onSuccess: async data => {
-			window.open(data.link, '_blank');
+		onSuccess: async response => {
+			window.open(response.link, '_blank');
 			setIsGeneratingLink(true);
 		},
 		onError() {
@@ -67,52 +62,52 @@ export const SecurityTab: React.FC<Props> = ({}) => {
 	};
 
 	return (
-		<TabsContent
-			value="security"
-			className="space-y-6"
-		>
+		<section className="w-full">
 			<SettingsTabTitle
-				title="Security"
-				subtitle="Manage account security options."
+				title="Telegram"
+				subtitle="Connect your Telegram account to manage Nexus on the go."
 			/>
-			<div className="rounded-xl border bg-card p-5">
-				<div className="flex items-center justify-between gap-4">
-					<div className="flex items-center gap-4">
-						<div className="flex size-10 shrink-0 items-center justify-center rounded-lg border bg-muted">
-							<Send className="size-5" />
+			<div className="border-border-subtle bg-surface rounded-xl border p-5">
+				<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+					<div className="flex items-center gap-3.5">
+						<div className="border-border-subtle bg-surface-hover flex size-10 shrink-0 items-center justify-center rounded-lg border">
+							<Send className="text-text-muted size-5" />
 						</div>
 
-						<div>
-							<h3 className="font-medium">Telegram</h3>
+						<div className="space-y-0.5">
+							<div className="flex items-center gap-2">
+								<h3 className="text-text-primary text-sm font-semibold">Telegram</h3>
+								{isConnected && <Badge variant="success">Connected</Badge>}
+							</div>
 
 							{isConnected ? (
-								<p className="text-sm text-muted-foreground">
-									Connected to <span className="font-medium text-foreground">@{telegramUsername}</span>
+								<p className="text-text-muted text-sm">
+									Connected to <span className="text-text-primary font-medium">@{telegramUsername}</span>
 								</p>
 							) : (
-								<p className="text-sm text-muted-foreground">
-									Connect your Telegram account to use Nexus from Telegram.
-								</p>
+								<p className="text-text-muted text-sm">Connect your Telegram account to use Nexus from Telegram.</p>
 							)}
 						</div>
 					</div>
 
 					{isConnected ? (
 						<Button
-							onClick={() => handleDisconnect()}
-							size="lg"
+							type="button"
+							onClick={handleDisconnect}
+							size="sm"
 							variant="destructive"
 						>
 							Disconnect
 						</Button>
 					) : (
 						<Button
-							size="lg"
+							type="button"
+							size="sm"
 							disabled={isGeneratingLink}
 							onClick={() => generateLink()}
 						>
 							{isGeneratingLink ? (
-								<span className="flex items-center gap-x-1.5">
+								<span className="flex items-center gap-1.5">
 									<Loader className="size-4 animate-spin" />
 									Connecting...
 								</span>
@@ -123,6 +118,6 @@ export const SecurityTab: React.FC<Props> = ({}) => {
 					)}
 				</div>
 			</div>
-		</TabsContent>
+		</section>
 	);
 };

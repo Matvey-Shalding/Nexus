@@ -6,10 +6,16 @@ interface Props {
 	className?: string;
 	iconClassName?: string;
 }
+
 export const Avatar: React.FC<Props> = ({ className, iconClassName }) => {
 	return (
-		<div className={cn('size-8 rounded-lg bg-primary grid place-content-center', className)}>
-			<CircleUserRoundIcon className={cn('text-foreground! size-5', iconClassName)} />
+		<div
+			className={cn(
+				'border-border-subtle bg-accent-subtle text-accent grid size-8 shrink-0 place-content-center rounded-lg border',
+				className,
+			)}
+		>
+			<CircleUserRoundIcon className={cn('size-4', iconClassName)} />
 		</div>
 	);
 };

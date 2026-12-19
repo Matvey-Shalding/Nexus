@@ -1,21 +1,29 @@
-'use server';
-
-import { Sidebar as CoreSidebar } from '@/shared/ui/sidebar';
-
-import { Separator } from '../../../shared/ui/separator';
+'use client';
 
 import { SidebarContent } from './SidebarContent';
 import { SidebarFooter } from './SidebarFooter';
 import { SidebarHeader } from './SidebarHeader';
+import { SettingsSidebar } from '@/features/settings/components/SettingsSidebar';
+import { Routes } from '@/shared/config/routes';
+import { Sidebar as CoreSidebar } from '@/shared/ui/sidebar';
+import { usePathname } from 'next/navigation';
+import React from 'react';
 
-export async function Sidebar() {
+export function Sidebar() {
+	const pathname = usePathname();
+	const isSettings = pathname.startsWith(Routes.SETTINGS);
+
 	return (
 		<CoreSidebar collapsible="icon">
-			<SidebarHeader />
-			<Separator className="h-0.5" />
-			<SidebarContent />
-			<Separator className="h-0.5" />
-			<SidebarFooter />
+			{isSettings ? (
+				<SettingsSidebar />
+			) : (
+				<>
+					<SidebarHeader />
+					<SidebarContent />
+					<SidebarFooter />
+				</>
+			)}
 		</CoreSidebar>
 	);
 }

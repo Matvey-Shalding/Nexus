@@ -1,3 +1,6 @@
-export default function Page() {
-	return <div className="h-full">Dashboard</div>;
+import { Routes } from '@/shared/config';
+import { redirect } from 'next/navigation';
+
+export default function DashboardRedirectPage() {
+	redirect(Routes.TASKS);
 }

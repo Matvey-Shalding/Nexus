@@ -1,6 +1,8 @@
 'use client';
 
+import { UserInfo } from './UserInfo';
 import { cn } from '@/lib/utils';
+import { Routes } from '@/shared/config/routes';
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -10,75 +12,70 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu';
-import { Bell, ChevronsUpDown, LogOut, Settings, Sparkles } from 'lucide-react';
+import { ChevronsUpDown, LogOut, Settings } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
-
-import { UserInfo } from './UserInfo';
 
 interface Props {
 	isMobile: boolean;
 	open: boolean;
 	setIsDialogOpen: React.Dispatch<React.SetStateAction<boolean>>;
-	setIsModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-export const UserDropdown: React.FC<Props> = ({ isMobile, setIsDialogOpen, setIsModalOpen, open }) => {
+export const UserDropdown: React.FC<Props> = ({ isMobile, setIsDialogOpen, open }) => {
 	const [dropdownOpen, setDropdownOpen] = useState(false);
+	const router = useRouter();
+	const isCollapsed = !open && !isMobile;
 
 	return (
 		<DropdownMenu
 			open={dropdownOpen}
 			onOpenChange={setDropdownOpen}
 		>
-			<DropdownMenuTrigger className="w-full flex items-center p-2 hover:bg-muted transition-colors">
-				<UserInfo open={open} />
-				<ChevronsUpDown
-					className={cn('ml-auto size-4 transition-transform duration-300', dropdownOpen ? 'rotate-180' : 'rotate-0')}
-				/>
+			<DropdownMenuTrigger
+				className={cn(
+					'hover:bg-surface-hover flex w-full items-center gap-2 rounded-lg p-1.5 transition-colors',
+					isCollapsed && 'mx-auto size-9 justify-center p-0',
+				)}
+			>
+				<UserInfo showDetails={!isCollapsed} />
+				{!isCollapsed && (
+					<ChevronsUpDown
+						className={cn(
+							'text-text-subtle ml-auto size-4 shrink-0 transition-transform duration-200',
+							dropdownOpen && 'rotate-180',
+						)}
+					/>
+				)}
 			</DropdownMenuTrigger>
-			<DropdownMenuGroup>
-				<DropdownMenuContent
-					className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
-					side={isMobile ? 'bottom' : 'right'}
-					align="end"
-					sideOffset={4}
-				>
-					<DropdownMenuLabel className="p-0 font-normal">
-						<UserInfo
-							className="px-1"
-							open={open}
-						/>
-					</DropdownMenuLabel>
-					<DropdownMenuSeparator />
-					<DropdownMenuGroup>
-						<DropdownMenuItem>
-							<Sparkles />
-							Upgrade to Pro
-						</DropdownMenuItem>
-					</DropdownMenuGroup>
-					<DropdownMenuSeparator />
-					<DropdownMenuGroup>
-						<DropdownMenuItem onClick={() => setIsModalOpen(true)}>
-							<Settings />
-							Settings
-						</DropdownMenuItem>
-						<DropdownMenuItem>
-							<Bell />
-							Notifications
-						</DropdownMenuItem>
-					</DropdownMenuGroup>
-					<DropdownMenuSeparator />
-					<DropdownMenuItem
-						className="hover:bg-destructive/20! text-destructive!"
-						onClick={() => {
-							setIsDialogOpen(true);
-						}}
-					>
-						<LogOut />
-						<span>Log out</span>
+			<DropdownMenuContent
+				className="min-w-56"
+				side={isMobile ? 'bottom' : 'right'}
+				align="end"
+				sideOffset={8}
+			>
+				<DropdownMenuLabel className="p-0 font-normal">
+					<UserInfo
+						className="px-2 py-1.5"
+						showDetails
+					/>
+				</DropdownMenuLabel>
+				<DropdownMenuSeparator />
+				<DropdownMenuGroup>
+					<DropdownMenuItem onClick={() => router.push(Routes.SETTINGS_PROFILE)}>
+						<Settings />
+						<span>Settings</span>
 					</DropdownMenuItem>
-				</DropdownMenuContent>
-			</DropdownMenuGroup>
+				</DropdownMenuGroup>
+				<DropdownMenuSeparator />
+				<DropdownMenuItem
+					variant="destructive"
+					onClick={() => setIsDialogOpen(true)}
+				>
+					<LogOut />
+					<span>Log out</span>
+				</DropdownMenuItem>
+			</DropdownMenuContent>
 		</DropdownMenu>
 	);
 };

@@ -1,5 +1,6 @@
 'use client';
 
+import { useLogout } from '../hooks/useLogout';
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -11,8 +12,6 @@ import {
 	AlertDialogTitle,
 } from '@/shared/ui/alert-dialog';
 import React from 'react';
-
-import { useLogout } from '../hooks/useLogout';
 
 interface Props {
 	className?: string;
@@ -33,7 +32,7 @@ export const LogoutDialog: React.FC<Props> = ({ isDialogOpen, setIsDialogOpen })
 					<AlertDialogTitle>Ready to leave?</AlertDialogTitle>
 
 					<AlertDialogDescription>
-						You&aposll be signed out of Nexus on this device. Your notes and workspace will remain safely saved.
+						You&apos;ll be signed out of Nexus on this device. Your workspace will remain safely saved.
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				<AlertDialogFooter>

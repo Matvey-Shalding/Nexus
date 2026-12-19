@@ -1,5 +1,6 @@
 'use client';
 
+import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
@@ -13,13 +14,11 @@ import { type VariantProps, cva } from 'class-variance-authority';
 import { PanelLeftIcon } from 'lucide-react';
 import * as React from 'react';
 
-import { useIsMobile } from '@/hooks/use-mobile';
-
 const SIDEBAR_COOKIE_NAME = 'sidebar_state';
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
-const SIDEBAR_WIDTH = '16rem';
+const SIDEBAR_WIDTH = '15rem';
 const SIDEBAR_WIDTH_MOBILE = '18rem';
-const SIDEBAR_WIDTH_ICON = '4rem';
+const SIDEBAR_WIDTH_ICON = '3.5rem';
 const SIDEBAR_KEYBOARD_SHORTCUT = 'b';
 
 type SidebarContextProps = {
@@ -207,7 +206,7 @@ function Sidebar({
 					'group-data-[collapsible=offcanvas]:w-0',
 					'group-data-[side=right]:rotate-180',
 					variant === 'floating' || variant === 'inset'
-						? 'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]'
+						? 'group-data-[collapsible=icon]:w-(--sidebar-width-icon)'
 						: 'group-data-[collapsible=icon]:w-(--sidebar-width-icon)',
 				)}
 			/>
@@ -215,11 +214,11 @@ function Sidebar({
 				data-slot="sidebar-container"
 				data-side={side}
 				className={cn(
-					'fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] md:flex',
+					'fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:-left-(--sidebar-width) data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:-right-(--sidebar-width) md:flex',
 					// Adjust the padding for floating and inset variants.
 					variant === 'floating' || variant === 'inset'
-						? 'p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]'
-						: 'group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l-2',
+						? 'p-2 group-data-[collapsible=icon]:w-(--sidebar-width-icon)'
+						: 'border-sidebar-border group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l',
 					className,
 				)}
 				{...props}
@@ -270,7 +269,7 @@ function SidebarRail({ className, ...props }: React.ComponentProps<'button'>) {
 			onClick={toggleSidebar}
 			title="Toggle Sidebar"
 			className={cn(
-				'hover:after:bg-sidebar-border absolute inset-y-0 z-20 hidden w-4 transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2',
+				'hover:after:bg-sidebar-border absolute inset-y-0 z-20 hidden w-4 transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:start-1/2 after:w-px sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2',
 				'in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize',
 				'[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize',
 				'hover:group-data-[collapsible=offcanvas]:bg-sidebar group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:left-full',
@@ -288,7 +287,7 @@ function SidebarInset({ className, ...props }: React.ComponentProps<'main'>) {
 		<main
 			data-slot="sidebar-inset"
 			className={cn(
-				'relative flex justify-center w-full md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow-sm md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2 overflow-x-hidden',
+				'bg-canvas relative flex min-h-svh w-full min-w-0 flex-1 flex-col md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow-sm md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2',
 				className,
 			)}
 			{...props}
@@ -312,7 +311,10 @@ function SidebarHeader({ className, ...props }: React.ComponentProps<'div'>) {
 		<div
 			data-slot="sidebar-header"
 			data-sidebar="header"
-			className={cn('p-3!', className)}
+			className={cn(
+				'flex h-12 shrink-0 items-center px-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0',
+				className,
+			)}
 			{...props}
 		/>
 	);
@@ -447,177 +449,17 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<'li'>) {
 }
 
 const sidebarMenuButtonVariants = cva(
-	`
-  peer/menu-button
-  group/menu-button
-  relative
-
-  flex
-  w-full
-  items-center
-  gap-2.5
-
-  overflow-hidden
-  rounded-xl
-
-  p-2
-
-  text-left
-  text-sm
-
-  outline-hidden
-  ring-sidebar-ring
-
-  transition-[background-color,color,border-color]
-  duration-200
-  ease-out
-
-  group-has-data-[sidebar=menu-action]/menu-item:pr-8
-
-  group-data-[collapsible=icon]:size-8!
-  group-data-[collapsible=icon]:p-2
-  group-data-[collapsible=icon]:pl-2.5
-  group-data-[collapsible=icon]:[&>svg]:size-6
-
-  focus-visible:ring-2
-
-  disabled:pointer-events-none
-  disabled:opacity-50
-
-  aria-disabled:pointer-events-none
-  aria-disabled:opacity-50
-
-  before:absolute
-  before:left-0
-  before:top-1/2
-  before:h-5
-  before:w-[3px]
-  before:-translate-y-1/2
-  before:rounded-r-full
-  before:bg-primary
-  before:scale-y-0
-  before:transition-transform
-  before:duration-200
-
-  [&_svg]:shrink-0
-  [&_svg]:text-muted-foreground
-  [&_svg]:transition-all
-  [&_svg]:duration-200
-
-  [&>span:last-child]:truncate
-  [&>span:last-child]:text-muted-foreground
-  [&>span:last-child]:transition-colors
-  [&>span:last-child]:duration-200
-
-  /* ---------- Fancy Hover ---------- */
-
-  data-[hover=fancy]:hover:bg-primary/10
-
-  data-[hover=fancy]:hover:before:scale-y-100
-
-  data-[hover=fancy]:hover:[&_svg]:translate-x-[2px]
-  data-[hover=fancy]:hover:[&_svg]:text-primary
-
-  data-[hover=fancy]:hover:[&>span]:text-sidebar-foreground
-
-  /* ---------- Hover disabled ---------- */
-
-  data-[hover=none]:hover:bg-transparent
-
-  data-[hover=none]:hover:before:scale-y-0
-
-  data-[hover=none]:hover:[&_svg]:translate-x-0
-  data-[hover=none]:hover:[&_svg]:text-muted-foreground
-
-  data-[hover=none]:hover:[&>span]:text-muted-foreground
-
-  /* ---------- Active (expanded) ---------- */
-
-  data-active:bg-primary
-  data-active:text-primary-foreground
-  data-active:shadow-sm
-
-  data-active:before:bg-primary-foreground/90
-  data-active:before:scale-y-100
-  data-active:before:h-6
-
-  data-active:[&_svg]:text-primary-foreground
-  data-active:[&_svg]:translate-x-0
-
-  data-active:[&>span]:text-primary-foreground!
-  data-active:[&>span]:font-semibold
-
-/* ---------- Active (collapsed) ---------- */
-
-group-data-[collapsible=icon]:data-active:bg-transparent
-group-data-[collapsible=icon]:data-active:shadow-none
-
-/* indicator */
-group-data-[collapsible=icon]:data-active:before:bg-foreground
-group-data-[collapsible=icon]:data-active:before:scale-y-100
-group-data-[collapsible=icon]:data-active:before:h-6
-
-/* icon */
-group-data-[collapsible=icon]:data-active:[&_svg]:text-foreground
-group-data-[collapsible=icon]:data-active:[&_svg]:translate-x-0
-
-/* ---------- Hover (collapsed) ---------- */
-
-group-data-[collapsible=icon]:data-[hover=fancy]:hover:bg-transparent
-
-group-data-[collapsible=icon]:data-[hover=fancy]:hover:before:bg-primary
-group-data-[collapsible=icon]:data-[hover=fancy]:hover:before:h-5
-group-data-[collapsible=icon]:data-[hover=fancy]:hover:before:scale-y-100
-
-group-data-[collapsible=icon]:data-[hover=fancy]:hover:[&_svg]:text-primary
-group-data-[collapsible=icon]:data-[hover=fancy]:hover:[&_svg]:translate-x-[2px]
-
-/* keep active stable */
-
-group-data-[collapsible=icon]:data-active:hover:bg-transparent!
-
-group-data-[collapsible=icon]:data-active:hover:before:bg-foreground!
-group-data-[collapsible=icon]:data-active:hover:before:h-6!
-
-group-data-[collapsible=icon]:data-active:hover:[&_svg]:text-foreground!
-group-data-[collapsible=icon]:data-active:hover:[&_svg]:translate-x-0!
-
-/* ---------- Active: disable hover animation ---------- */
-
-data-active:hover:bg-primary!
-data-active:hover:before:scale-y-100!
-data-active:hover:before:h-6!
-data-active:hover:[&_svg]:translate-x-0!
-data-active:hover:[&_svg]:text-primary-foreground!
-data-active:hover:[&>span]:text-primary-foreground!
-
-/* ---------- Active (collapsed): disable hover animation ---------- */
-
-group-data-[collapsible=icon]:data-active:hover:bg-transparent!
-group-data-[collapsible=icon]:data-active:hover:before:bg-foreground!
-group-data-[collapsible=icon]:data-active:hover:before:h-6!
-group-data-[collapsible=icon]:data-active:hover:before:scale-y-100!
-group-data-[collapsible=icon]:data-active:hover:[&_svg]:translate-x-0!
-group-data-[collapsible=icon]:data-active:hover:[&_svg]:text-foreground!
-  `,
+	'peer/menu-button group/menu-button relative flex w-full items-center gap-2.5 overflow-hidden rounded-lg p-2 text-left text-sm text-text-muted outline-hidden ring-sidebar-ring transition-colors duration-150 group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-9 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0 hover:bg-surface-hover hover:text-text-primary focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:bg-accent-subtle data-active:font-medium data-active:text-text-primary [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0',
 	{
 		variants: {
 			variant: {
 				default: '',
-				outline: `
-          bg-background
-          shadow-[0_0_0_1px_var(--sidebar-border)]
-          hover:shadow-[0_0_0_1px_var(--sidebar-accent)]
-        `,
+				outline: 'border border-sidebar-border bg-canvas hover:bg-surface-hover',
 			},
 			size: {
-				default: 'h-8 text-sm',
-				sm: 'h-7 text-xs',
-				lg: `
-          h-12
-          text-sm
-          group-data-[collapsible=icon]:p-2!
-        `,
+				default: 'h-9 text-sm',
+				sm: 'h-8 text-xs',
+				lg: 'h-12 text-sm group-data-[collapsible=icon]:p-0',
 			},
 		},
 		defaultVariants: {

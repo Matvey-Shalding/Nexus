@@ -4,44 +4,65 @@ import { providerOptions } from '../../api/queries';
 import { Provider } from '../Provider';
 import { SettingsTabTitle } from '../SettingsTabTitle';
 import { Alert, AlertDescription } from '@/shared/ui/alert';
-import { TabsContent } from '@/shared/ui/tabs';
+import { Skeleton } from '@/shared/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { Lock } from 'lucide-react';
 import React from 'react';
 
-interface Props {
-	className?: string;
-}
-export const AITab: React.FC<Props> = ({}) => {
-	const { data: providers } = useQuery(providerOptions());
-
-	if (!providers) {
-		return;
-	}
+export const AITab: React.FC = () => {
+	const { data: providers, isPending } = useQuery(providerOptions());
 
 	return (
-		<TabsContent value="ai">
+		<section className="w-full">
 			<SettingsTabTitle
 				title="AI"
-				subtitle="Manage AI assistant settings."
+				subtitle="Manage AI providers and model connections."
 			/>
-			<div className="flex flex-col gap-y-4">
-				<Alert className="flex items-center gap-x-4">
-					<div className="flex size-8 shrink-0 items-center justify-center rounded-lg border bg-muted">
-						<Lock className="size-4" />
+
+			<div className="flex flex-col gap-4">
+				<Alert className="flex items-center gap-3.5">
+					<div className="border-border-subtle bg-surface-hover flex size-8 shrink-0 items-center justify-center rounded-lg border">
+						<Lock className="text-text-muted size-4" />
 					</div>
 					<AlertDescription>
-						Encrypted at rest - your API keys are encrypted securely using AES-256 and never stored in plain text. All
-						requests route directly to the model providers
+						Your credentials are encrypted at rest and never stored in plain text. Requests route directly to your
+						configured providers.
 					</AlertDescription>
 				</Alert>
-				{providers.map(provider => (
-					<Provider
-						key={provider.slug}
-						{...provider}
-					/>
-				))}
+
+				{isPending ? (
+					<div className="flex flex-col gap-3">
+						{Array.from({ length: 3 }).map((_, index) => (
+							<div
+								key={index}
+								className="border-border-subtle bg-surface flex items-center justify-between gap-4 rounded-xl border p-5"
+							>
+								<div className="flex items-center gap-3.5">
+									<Skeleton className="size-10 rounded-lg" />
+									<div className="space-y-2">
+										<Skeleton className="h-4 w-28" />
+										<Skeleton className="h-3.5 w-64" />
+									</div>
+								</div>
+								<Skeleton className="h-8 w-32 rounded-lg" />
+							</div>
+						))}
+					</div>
+				) : !providers || providers.length === 0 ? (
+					<div className="border-border-subtle bg-surface text-text-muted rounded-xl border p-6 text-sm">
+						No AI providers are available right now.
+					</div>
+				) : (
+					<div className="flex flex-col gap-3">
+						{providers.map(provider => (
+							<Provider
+								key={provider.slug}
+								{...provider}
+							/>
+						))}
+					</div>
+				)}
 			</div>
-		</TabsContent>
+		</section>
 	);
 };

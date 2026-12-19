@@ -1,35 +1,27 @@
 'use client';
 
-import { cn } from '@/lib/utils';
-import { ChevronsLeft } from 'lucide-react';
+import { Routes } from '@/shared/config/routes';
+import { Logo } from '@/shared/ui/logo';
+import { SidebarHeader as Header, useSidebar } from '@/shared/ui/sidebar';
+import Link from 'next/link';
 import React from 'react';
 
-import { Button } from '../../../shared/ui/button';
-import { Logo } from '../../../shared/ui/logo';
-import { SidebarHeader as Header, useSidebar } from '../../../shared/ui/sidebar';
-
 export const SidebarHeader: React.FC = () => {
-	const { toggleSidebar, open, state } = useSidebar();
+	const { open, isMobile } = useSidebar();
+	const isCollapsed = !open && !isMobile;
 
 	return (
-		<Header className="relative">
-			<div
-				className={cn(
-					'flex items-center justify-between transition-transform',
-					state === 'collapsed' && 'translate-x-0.5',
-				)}
+		<Header className="border-border-subtle border-b">
+			<Link
+				href={Routes.TASKS}
+				className={
+					isCollapsed
+						? 'flex size-9 items-center justify-center rounded-lg transition-opacity hover:opacity-90'
+						: 'flex items-center rounded-lg px-1.5 py-1 transition-opacity hover:opacity-90'
+				}
 			>
-				<Logo />
-				<Button
-					onClick={() => toggleSidebar()}
-					className={cn(
-						'pointer-events-auto absolute top-1/2 right-0 grid size-7 translate-x-2/3 -translate-y-1/2 place-content-center rounded-md',
-						!open && 'translate-x-full',
-					)}
-				>
-					<ChevronsLeft className={cn('size-6', { 'rotate-180': !open })} />
-				</Button>
-			</div>
+				<Logo showText={!isCollapsed} />
+			</Link>
 		</Header>
 	);
 };

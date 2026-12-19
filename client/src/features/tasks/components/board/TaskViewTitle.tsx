@@ -1,19 +1,12 @@
 import React from 'react';
 
-interface Props {
-	className?: string;
-}
-export const TaskViewTitle: React.FC<Props> = ({}) => {
+export const TaskViewTitle: React.FC = () => {
 	return (
-		<div className="border-border grid w-full grid-cols-[6fr_3fr_2.5fr_0.6fr] items-center border-b pl-2">
-			<span className="text-foreground border-border border-r py-2 pr-1 text-[22px] font-semibold">Task name</span>
-			<span className="text-foreground border-border border-r text-[22px] py-2 pr-1 pl-3.5 font-semibold">
-				Due date
-			</span>
-			<span className="text-foreground border-border border-r py-2 pl-3.5 pr-1 text-[22px] font-semibold">
-				Priority
-			</span>
-			<span></span>
+		<div className="border-border-subtle text-text-subtle grid w-full grid-cols-12 items-center gap-2 border-b px-2 py-2 text-xs font-medium">
+			<span className="col-span-7 pl-11">Task</span>
+			<span className="col-span-2 px-2">Due date</span>
+			<span className="col-span-2 px-2">Priority</span>
+			<span className="col-span-1" />
 		</div>
 	);
 };

@@ -12,5 +12,5 @@ export default async function Home({ searchParams }: PageProps) {
 	const params = new URLSearchParams(resolvedParams as Record<string, string>);
 	const query = params.toString();
 
-	redirect(query ? `${Routes.DASHBOARD}?${query}` : Routes.DASHBOARD);
+	redirect(query ? `${Routes.DEFAULT}?${query}` : Routes.DEFAULT);
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useLoginForm } from '..';
+import { useLogIn } from '../hooks/useLogIn';
 import { cn } from '@/lib/utils';
 import { FormInput } from '@/shared/components/FormInput';
 import { Routes } from '@/shared/config/routes';
@@ -13,8 +14,6 @@ import { Loader, Lock, Mail } from 'lucide-react';
 import Link from 'next/link';
 import { memo } from 'react';
 
-import { useLogIn } from '../hooks/useLogIn';
-
 interface Props {
 	className?: string;
 }
@@ -26,7 +25,7 @@ export const LoginForm: React.FC<Props> = memo(({ className }: { className?: str
 
 	return (
 		<div className={cn('flex w-120 flex-col gap-6', className)}>
-			<Card className="card_gradient">
+			<Card className="border-border-subtle bg-surface">
 				<div className="flex flex-col gap-2">
 					<Logo className="self-center" />
 					<CardHeader className="text-center">

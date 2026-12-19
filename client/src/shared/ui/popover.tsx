@@ -43,21 +43,14 @@ function PopoverContent({
 				<PopoverPrimitive.Popup
 					data-slot="popover-content"
 					className={cn(
-						'data-open:animate-in data-open:fade-in-0 data-open:zoom-in-85 duration-300',
-						'data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-90 duration-300',
+						'data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 duration-150',
+						'data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
 						'data-closed:overflow-hidden',
-						'data-[side=bottom]:slide-in-from-top-4',
-						'data-[side=top]:slide-in-from-bottom-4',
-						'data-[side=left]:slide-in-from-right-4',
-						'data-[side=right]:slide-in-from-left-4',
-						'data-[side=inline-end]:slide-in-from-left-4',
-						'data-[side=inline-start]:slide-in-from-right-4',
-						'relative z-50 origin-(--transform-origin)',
-						'rounded-3xl p-4 shadow-lg outline-none',
-						'bg-popover/90 text-popover-foreground',
-						'before:pointer-events-none before:absolute before:inset-0',
-						'before:-z-1 before:rounded-[inherit]',
-						'before:backdrop-blur-2xl before:backdrop-saturate-150',
+						'data-[side=bottom]:slide-in-from-top-2',
+						'data-[side=top]:slide-in-from-bottom-2',
+						'data-[side=left]:slide-in-from-right-2',
+						'data-[side=right]:slide-in-from-left-2',
+						'border-border-subtle bg-surface text-text-primary relative z-50 origin-(--transform-origin) rounded-xl border p-4 shadow-lg outline-none',
 						className,
 					)}
 					{...props}
@@ -81,7 +74,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
 	return (
 		<PopoverPrimitive.Title
 			data-slot="popover-title"
-			className={cn('text-base font-medium', className)}
+			className={cn('text-text-primary text-base font-medium', className)}
 			{...props}
 		/>
 	);
@@ -91,7 +84,7 @@ function PopoverDescription({ className, ...props }: PopoverPrimitive.Descriptio
 	return (
 		<PopoverPrimitive.Description
 			data-slot="popover-description"
-			className={cn('text-muted-foreground', className)}
+			className={cn('text-text-muted', className)}
 			{...props}
 		/>
 	);

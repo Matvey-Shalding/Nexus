@@ -17,15 +17,15 @@ export const TaskViewSelectorFilter = <T extends string>({
 	onChange,
 	options,
 }: FilterSelectProps<T>) => {
-	const handleSelect = (value: T | null) => {
-		if (value) {
-			onChange(value);
+	const handleSelect = (nextValue: T | null) => {
+		if (nextValue) {
+			onChange(nextValue);
 		}
 	};
 
 	return (
 		<div className="flex flex-col gap-1.5">
-			<span className="px-0.5 text-xs font-medium text-muted-foreground">{title}</span>
+			<span className="text-text-muted px-0.5 text-xs font-medium">{title}</span>
 
 			<Select
 				items={options}
@@ -34,15 +34,14 @@ export const TaskViewSelectorFilter = <T extends string>({
 			>
 				<SelectTrigger
 					className={cn(
-						'h-10 w-full rounded-lg',
-						'border-border/80 bg-muted/30',
-						'transition-colors duration-150',
-						'hover:bg-muted/60',
+						'h-9 w-full rounded-lg',
+						'border-border-subtle bg-canvas',
+						'transition-colors',
+						'hover:border-border-strong hover:bg-surface-hover',
 					)}
 				>
 					<div className="flex min-w-0 items-center gap-2">
-						<Icon className="size-4 shrink-0 text-muted-foreground" />
-
+						<Icon className="text-text-subtle size-3.5 shrink-0" />
 						<SelectValue />
 					</div>
 				</SelectTrigger>

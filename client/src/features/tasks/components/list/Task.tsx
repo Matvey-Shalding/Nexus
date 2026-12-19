@@ -1,28 +1,26 @@
 'use client';
 
-import { cn } from '@/lib/utils';
-import { Calendar } from '@/shared/components/Calendar';
-import { Button } from '@/shared/ui/button';
-import { Checkbox } from '@/shared/ui/checkbox';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/shared/ui/dropdown-menu';
-import { Input } from '@/shared/ui/input';
-import { CheckCheck, ChevronsUpDown, GripVertical, Trash } from 'lucide-react';
-import React from 'react';
-
 import { useTaskActions } from '../../hooks/useTaskActions';
 import { useTaskController } from '../../hooks/useTaskController';
 import { TPriority } from '../../types/Priority';
 import { ITask } from '../../types/Task';
 import { formatPriority } from '../../utils/formatPriority';
 import { getPriorityStyles, priorityStyles } from '../../utils/getPriorityStyles';
-
 import { TaskLayout } from './TaskLayout';
+import { cn } from '@/lib/utils';
+import { Calendar } from '@/shared/components/Calendar';
+import { Checkbox } from '@/shared/ui/checkbox';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/shared/ui/dropdown-menu';
+import { Input } from '@/shared/ui/input';
+import { Check, GripVertical, Trash2 } from 'lucide-react';
+import React from 'react';
 
 interface Props {
 	className?: string;
 	task: ITask;
 	groupId: string;
 }
+
 export const Task: React.FC<Props> = ({ task, groupId }) => {
 	const {
 		ref,
@@ -56,15 +54,15 @@ export const Task: React.FC<Props> = ({ task, groupId }) => {
 			ref={ref}
 			isCompleted={task.completed}
 		>
-			<div className="border-border flex items-center gap-x-1 border-r py-2 pr-1">
-				<div className="cursor-grab p-1 rounded-lg transition-colors duration-150">
-					<GripVertical className={cn('size-6 text-muted-foreground', task.completed && 'opacity-60')} />
+			<div className="col-span-7 flex min-w-0 items-center gap-2">
+				<div className="text-text-subtle hover:text-text-muted flex size-5 shrink-0 cursor-grab items-center justify-center rounded-md opacity-0 transition-opacity group-hover/task:opacity-100">
+					<GripVertical className="size-4" />
 				</div>
 
 				<Checkbox
 					checked={task.completed}
 					onCheckedChange={checked => updateCompleted(checked)}
-					className="size-6 mr-2"
+					className="size-4"
 				/>
 
 				<Input
@@ -72,105 +70,112 @@ export const Task: React.FC<Props> = ({ task, groupId }) => {
 					value={title}
 					onChange={e => updateTitle(e.target.value)}
 					className={cn(
-						'font-heading! rounded-none border-none bg-transparent p-0 text-lg! font-medium transition-colors focus-visible:ring-0',
-						task.completed && 'text-muted-foreground decoration-muted-foreground/70 line-through decoration-2',
+						'text-text-primary h-8 flex-1 rounded-none border-none bg-transparent px-1 text-sm font-medium shadow-none focus-visible:border-none focus-visible:ring-0',
+						task.completed && 'text-text-muted line-through',
 					)}
 				/>
 			</div>
-			<DropdownMenu
-				open={datePopupOpen}
-				onOpenChange={setDatePopupOpen}
-			>
-				<DropdownMenuTrigger
-					disabled={task.completed}
-					className={cn(
-						'border-border w-full border-r flex items-center justify-between p-2.5 group',
-						task.completed ? 'opacity-60' : 'hover:bg-muted/40 transition-colors',
-					)}
+
+			<div className="col-span-2 flex min-w-0 items-center">
+				<DropdownMenu
+					open={datePopupOpen}
+					onOpenChange={setDatePopupOpen}
 				>
-					<span className="font-heading text-lg font-medium">{formattedDate}</span>
-					<ChevronsUpDown
+					<DropdownMenuTrigger
+						disabled={task.completed}
 						className={cn(
-							'text-muted-foreground size-4.5 transition-[transform_color] duration-300',
-							datePopupOpen ? 'rotate-180' : 'rotate-0',
-							!task.completed && 'group-hover:text-foreground ',
-						)}
-					/>
-				</DropdownMenuTrigger>
-				<DropdownMenuContent
-					onPointerDown={e => {
-						e.preventDefault();
-						e.stopPropagation();
-					}}
-					className="w-auto p-0"
-					align="start"
-				>
-					<Calendar
-						selected={task.due_date ? new Date(task.due_date) : undefined}
-						onSelect={updateDate}
-					/>
-				</DropdownMenuContent>
-			</DropdownMenu>
-			<DropdownMenu
-				open={priorityPopupOpen}
-				onOpenChange={setPriorityPopupOpen}
-			>
-				<DropdownMenuTrigger
-					disabled={task.completed}
-					className={cn(
-						'border-border flex items-center group justify-center gap-x-4 border-r py-2 px-2.5',
-						task.completed ? 'opacity-60' : ' hover:bg-muted/40 transition-colors',
-					)}
-				>
-					<span
-						className={cn(
-							'h-full shrink basis-full rounded-lg text-lg transition-colors flex items-center justify-center',
-							styleClass,
-							task.completed && 'pointer-events-none',
+							'text-text-muted flex h-8 w-full items-center rounded-md px-2 text-left text-sm transition-colors outline-none',
+							!task.completed && 'hover:bg-surface-hover hover:text-text-primary',
+							task.completed && 'cursor-default',
 						)}
 					>
-						{priorityLabel}
-					</span>
-					<ChevronsUpDown
-						className={cn(
-							'text-muted-foreground size-4.5 min-w-4.5 transition-[transform_color] duration-300',
-							datePopupOpen ? 'rotate-180' : 'rotate-0',
-							!task.completed && 'group-hover:text-foreground',
-						)}
-					/>
-				</DropdownMenuTrigger>
+						<span className="truncate">{formattedDate}</span>
+					</DropdownMenuTrigger>
+					<DropdownMenuContent
+						onPointerDown={e => {
+							e.preventDefault();
+							e.stopPropagation();
+						}}
+						className="w-auto p-0"
+						align="start"
+					>
+						<Calendar
+							selected={task.due_date ? new Date(task.due_date) : undefined}
+							onSelect={updateDate}
+						/>
+					</DropdownMenuContent>
+				</DropdownMenu>
+			</div>
 
-				<DropdownMenuContent
-					onPointerDown={e => {
-						e.preventDefault();
-						e.stopPropagation();
-					}}
-					className="bg-popover/90 flex min-w-44 flex-col gap-2 p-3"
+			<div className="col-span-2 flex min-w-0 items-center">
+				<DropdownMenu
+					open={priorityPopupOpen}
+					onOpenChange={setPriorityPopupOpen}
 				>
-					{Object.keys(priorityStyles).map(key => {
-						const priority = Number(key) as TPriority
-						return (
-							<Button
-								key={key}
-								size="sm"
-								onClick={() => updatePriority(priority)}
-								className={cn(
-									'relative justify-start rounded-lg px-3 pr-9 text-base transition-colors',
-									getPriorityStyles(priority),
-								)}
-							>
-								{formatPriority(priority)}
-								{task.priority === priority && <CheckCheck className="absolute right-3 size-4" />}
-							</Button>
-						);
-					})}
-				</DropdownMenuContent>
-			</DropdownMenu>
-			<div
-				onClick={() => deleteTask()}
-				className="group hover:bg-muted/40 grid place-content-center py-3 transition-colors duration-300"
-			>
-				<Trash className="group-hover:text-destructive size-6 transition-colors duration-300" />
+					<DropdownMenuTrigger
+						disabled={task.completed}
+						className={cn(
+							'flex h-8 w-full items-center rounded-md px-2 text-left transition-colors outline-none',
+							!task.completed && 'hover:bg-surface-hover',
+							task.completed && 'cursor-default',
+						)}
+					>
+						{task.priority === 0 ? (
+							<span className="text-text-subtle text-sm">{priorityLabel}</span>
+						) : (
+							<span className={cn('inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium', styleClass)}>
+								{priorityLabel}
+							</span>
+						)}
+					</DropdownMenuTrigger>
+
+					<DropdownMenuContent
+						onPointerDown={e => {
+							e.preventDefault();
+							e.stopPropagation();
+						}}
+						className="flex min-w-44 flex-col gap-1 p-1.5"
+					>
+						{Object.keys(priorityStyles).map(key => {
+							const priority = Number(key) as TPriority;
+							const isSelected = task.priority === priority;
+
+							return (
+								<button
+									key={key}
+									type="button"
+									onClick={() => updatePriority(priority)}
+									className="hover:bg-surface-hover flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-sm transition-colors"
+								>
+									{priority === 0 ? (
+										<span className="text-text-subtle">{formatPriority(priority)}</span>
+									) : (
+										<span
+											className={cn(
+												'inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium',
+												getPriorityStyles(priority),
+											)}
+										>
+											{formatPriority(priority)}
+										</span>
+									)}
+									{isSelected && <Check className="text-accent size-4" />}
+								</button>
+							);
+						})}
+					</DropdownMenuContent>
+				</DropdownMenu>
+			</div>
+
+			<div className="col-span-1 flex items-center justify-end pr-1">
+				<button
+					type="button"
+					onClick={() => deleteTask()}
+					aria-label="Delete task"
+					className="text-text-subtle hover:bg-danger-subtle hover:text-danger flex size-7 items-center justify-center rounded-lg opacity-0 transition-all group-hover/task:opacity-100 focus-visible:opacity-100"
+				>
+					<Trash2 className="size-4" />
+				</button>
 			</div>
 		</TaskLayout>
 	);

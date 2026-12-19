@@ -1,7 +1,6 @@
+import { Calendar as CalendarBase } from '../ui/calendar';
 import React from 'react';
 import { OnSelectHandler } from 'react-day-picker';
-
-import { Calendar as CalendarBase } from '../ui/calendar';
 
 interface Props {
 	selected: Date | undefined;
@@ -20,9 +19,9 @@ export const Calendar: React.FC<Props> = ({ selected, onSelect }) => {
 			mode="single"
 			classNames={{
 				day_button:
-					'transition-all duration-150 hover:bg-accent hover:text-accent-foreground active:scale-95 font-medium size-8.5 pointer-events-all! rounded-xl! data-[selected-single=true]:hover:bg-primary! transition-transform',
-				outside: 'pointer-events-none text-muted-foreground/40',
-				today: 'rounded-xl! bg-muted border-red!',
+					'transition-colors duration-150 hover:bg-surface-hover hover:text-text-primary font-medium size-8 rounded-md data-[selected-single=true]:bg-accent! data-[selected-single=true]:text-accent-foreground! data-[selected-single=true]:hover:bg-accent-hover!',
+				outside: 'pointer-events-none text-text-subtle/40',
+				today: 'rounded-md bg-surface-hover font-semibold text-text-primary',
 			}}
 		/>
 	);

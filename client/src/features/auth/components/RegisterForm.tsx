@@ -1,6 +1,7 @@
 'use client';
 
 import { useRegisterForm } from '..';
+import { useRegister } from '../hooks/useRegister';
 import { cn } from '@/lib/utils';
 import { FormInput } from '@/shared/components/FormInput';
 import { Routes } from '@/shared/config/routes';
@@ -13,8 +14,6 @@ import { Loader, Lock, Mail, User } from 'lucide-react';
 import Link from 'next/link';
 import { memo } from 'react';
 
-import { useRegister } from '../hooks/useRegister';
-
 interface Props {
 	className?: string;
 }
@@ -26,7 +25,7 @@ export const RegisterForm: React.FC<Props> = memo(({ className }: { className?: 
 
 	return (
 		<div className={cn('flex w-120 flex-col gap-6', className)}>
-			<Card className="card_gradient">
+			<Card className="border-border-subtle bg-surface">
 				<div className="flex flex-col gap-3">
 					<Logo className="self-center" />
 					<CardHeader className="text-center">

@@ -1,17 +1,16 @@
 'use client';
 
+import { DND_KIT_TYPES } from '../../config/dnd-kit';
+import { ITask, ITaskGroupDefaultValues } from '../../types/Task';
+import { formatGroupTitle } from '../../utils/formatGroupTitle';
+import { List } from './List';
+import { TaskLayout } from './TaskLayout';
 import { cn } from '@/lib/utils';
 import { CollisionPriority } from '@dnd-kit/abstract';
 import { useDragOperation, useDroppable } from '@dnd-kit/react';
 import { ChevronDown } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import React from 'react';
-
-import { DND_KIT_TYPES } from '../../config/dnd-kit';
-import { ITask, ITaskGroupDefaultValues } from '../../types/Task';
-
-import { List } from './List';
-import { TaskLayout } from './TaskLayout';
 
 interface Props {
 	className?: string;
@@ -35,29 +34,32 @@ export const TaskRow: React.FC<Props> = ({ title, tasks, creationEnabled, defaul
 	});
 
 	const [isGroupOpen, setIsGroupOpen] = React.useState(true);
-
 	const { source } = useDragOperation();
+	const { label, isOverdue } = formatGroupTitle(id, title);
 
 	return (
 		<div
 			ref={ref}
 			className="flex w-full flex-col"
 		>
-			<div
+			<button
+				type="button"
 				onClick={() => setIsGroupOpen(prev => !prev)}
-				className="flex items-center justify-between border-border border-b py-3 pl-2.5 "
+				className="border-border-subtle hover:bg-surface/40 flex w-full items-center justify-between border-b px-2 py-2.5 text-left transition-colors"
 			>
-				<div className="flex items-end gap-x-2">
-					<span className={cn('font-heading text-xl font-medium')}>{title}</span>
-					<span className="text-muted-foreground text">{tasks.length}</span>
+				<div className="flex items-center gap-2">
+					<ChevronDown
+						className={cn(
+							'text-text-subtle size-4 shrink-0 transition-transform duration-200',
+							!isGroupOpen && '-rotate-90',
+						)}
+					/>
+					<span className={cn('text-sm font-semibold', isOverdue ? 'text-danger/80' : 'text-text-primary')}>
+						{label}
+					</span>
+					<span className="text-text-subtle text-xs tabular-nums">{tasks.length}</span>
 				</div>
-				<ChevronDown
-					className={cn(
-						'transition-transform duration-300 size-5 text-muted-foreground',
-						isGroupOpen ? 'rotate-180' : 'rotate-0',
-					)}
-				/>
-			</div>
+			</button>
 
 			<AnimatePresence initial={false}>
 				{isGroupOpen && (
@@ -65,9 +67,9 @@ export const TaskRow: React.FC<Props> = ({ title, tasks, creationEnabled, defaul
 						style={{ overflow: 'hidden' }}
 						initial={{ height: 0 }}
 						animate={{ height: 'auto' }}
-						transition={{ duration: 0.3, ease: 'easeOut' }}
+						transition={{ duration: 0.25, ease: 'easeOut' }}
 						exit={{ height: 0 }}
-						key={'container'}
+						key="container"
 					>
 						<AnimatePresence initial={false}>
 							{tasks.map(task => (

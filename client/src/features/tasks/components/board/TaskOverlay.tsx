@@ -17,47 +17,35 @@ export const TaskOverlay: React.FC<Props> = ({ task }) => {
 	const date = mapDateToClient(task.due_date);
 
 	return (
-		<div className="w-75 rounded-lg border-border border shadow-xl shadow-black/20 flex flex-col gap-y-5 p-3 bg-background">
-			<div className="flex gap-x-2.5">
-				<div className="flex h-fit items-center gap-x-0.5">
-					<div className="cursor-grab px-1 rounded-lg transition-colors duration-150">
-						<GripVertical className={cn('size-6 text-muted-foreground', task.completed && 'opacity-60')} />
-					</div>
-
+		<div className="border-border-strong bg-surface flex w-72 cursor-grabbing flex-col gap-3 rounded-xl border p-3 shadow-xl select-none">
+			<div className="flex items-start gap-2">
+				<div className="flex shrink-0 items-center gap-1 pt-0.5">
+					<GripVertical className="text-text-subtle size-3.5" />
 					<Checkbox
 						checked={task.completed}
-						className="size-6"
+						disabled
+						className="pointer-events-none size-4"
 					/>
 				</div>
 				<span
 					className={cn(
-						'font-heading text-lg/tight font-medium',
-						task.completed && 'text-muted-foreground decoration-muted-foreground/70 line-through decoration-2',
+						'text-text-primary text-sm leading-snug font-medium',
+						task.completed && 'text-text-muted line-through',
 					)}
 				>
 					{task.title}
 				</span>
 			</div>
-			<div className="flex items-center gap-x-2.5">
-				<button
-					className={cn(
-						'grid place-content-center rounded-md border border-border px-3 py-0.5',
-						'font-heading text-lg font-medium',
-						task.completed && 'opacity-60',
-					)}
-				>
-					{date}
-				</button>
-				<button
-					className={cn(
-						'flex items-center justify-center rounded-md px-3 py-0.5 text-lg',
-						task.completed && 'opacity-60',
-						'transition-[background-color,transform,opacity] duration-150',
-						styleClass,
-					)}
-				>
-					{priorityLabel}
-				</button>
+
+			<div className="flex items-center gap-1.5 pl-5">
+				<span className="text-text-muted px-2 py-0.5 text-xs font-medium">{date}</span>
+				{task.priority === 0 ? (
+					<span className="text-text-subtle px-2 py-0.5 text-xs">{priorityLabel}</span>
+				) : (
+					<span className={cn('inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium', styleClass)}>
+						{priorityLabel}
+					</span>
+				)}
 			</div>
 		</div>
 	);

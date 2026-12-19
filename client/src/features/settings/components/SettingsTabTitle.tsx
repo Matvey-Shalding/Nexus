@@ -9,12 +9,12 @@ interface Props {
 
 export const SettingsTabTitle: React.FC<Props> = ({ title, subtitle }) => {
 	return (
-		<>
+		<div className="mb-6">
 			<div className="space-y-1">
-				<h3 className="text-lg font-semibold">{title}</h3>
-				<p className="text-muted-foreground text-sm">{subtitle}</p>
+				<h1 className="font-heading text-text-primary text-2xl font-semibold tracking-tight">{title}</h1>
+				<p className="text-text-muted text-sm">{subtitle}</p>
 			</div>
-			<Separator className="my-2" />
-		</>
+			<Separator className="mt-4" />
+		</div>
 	);
 };
