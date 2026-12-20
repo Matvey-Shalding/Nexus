@@ -1,18 +1,16 @@
 'use client';
 
 import { useAddTaskController } from '../../hooks/useAddTaskController';
-import { TPriority } from '../../types/Priority';
 import { ITaskGroupDefaultValues } from '../../types/Task';
-import { priorityStyles } from '../../utils/getPriorityStyles';
 import { useAddTaskTrigger } from '../AddTaskTriggerContext';
 import { PriorityBadge } from '../PriorityBadge';
+import { PriorityMenuContent } from '../PriorityMenuContent';
 import { TaskLayout } from './TaskLayout';
-import { cn } from '@/lib/utils';
 import { Calendar } from '@/shared/components/Calendar';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/shared/ui/dropdown-menu';
 import { Input } from '@/shared/ui/input';
-import { Calendar as CalendarIcon, Check, GripVertical, Plus, Trash2 } from 'lucide-react';
+import { Calendar as CalendarIcon, GripVertical, Plus, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import React, { useEffect, useRef } from 'react';
 
@@ -74,11 +72,12 @@ export const AddTask: React.FC<Props> = ({ groupId, defaultValues }) => {
 					animate={{ opacity: 1, y: 0 }}
 					exit={{ opacity: 0, y: -4 }}
 					transition={{ duration: 0.15, ease: 'easeOut' }}
+					className="pt-2"
 				>
 					<button
 						type="button"
 						onClick={() => setMode('focused')}
-						className="text-text-muted hover:bg-surface-hover hover:text-text-primary flex h-11 w-full items-center gap-2 rounded-lg px-3 pl-14 text-sm font-medium transition-colors"
+						className="border-border-subtle text-text-muted hover:text-text-primary hover:border-border-strong hover:bg-surface-hover flex h-10 w-full items-center gap-2 rounded-lg border border-dashed px-3 text-sm font-medium transition-colors"
 					>
 						<Plus className="size-4" />
 						<span>Add task</span>
@@ -143,36 +142,14 @@ export const AddTask: React.FC<Props> = ({ groupId, defaultValues }) => {
 								open={priorityPopupOpen}
 								onOpenChange={setPriorityPopupOpen}
 							>
-								<DropdownMenuTrigger className="hover:bg-surface flex h-9 w-full items-center rounded-lg px-2.5 text-left transition-colors outline-none">
+								<DropdownMenuTrigger className="flex items-center rounded-md text-left transition-colors outline-none hover:opacity-90">
 									<PriorityBadge priority={priority} />
 								</DropdownMenuTrigger>
 
-								<DropdownMenuContent
-									onPointerDown={e => {
-										e.preventDefault();
-										e.stopPropagation();
-									}}
-									className="flex min-w-48 flex-col gap-1 p-1.5"
-								>
-									{Object.keys(priorityStyles).map(key => {
-										const currentPriority = Number(key) as TPriority;
-										const isSelected = currentPriority === priority;
-
-										return (
-											<button
-												key={key}
-												type="button"
-												onClick={() => handlePriorityUpdate(currentPriority)}
-												className={cn(
-													'hover:bg-surface-hover flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-sm transition-colors',
-												)}
-											>
-												<PriorityBadge priority={currentPriority} />
-												{isSelected && <Check className="text-accent size-4" />}
-											</button>
-										);
-									})}
-								</DropdownMenuContent>
+								<PriorityMenuContent
+									selectedPriority={priority}
+									onSelect={handlePriorityUpdate}
+								/>
 							</DropdownMenu>
 						</div>
 

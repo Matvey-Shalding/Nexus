@@ -36,8 +36,9 @@ export const TaskColumn: React.FC<Props> = ({ title, tasks, creationEnabled, def
 
 	return (
 		<div
+			ref={droppableRef}
 			className={cn(
-				'border-border-subtle bg-surface/40 flex w-80 shrink-0 flex-col gap-3.5 rounded-xl border p-4 transition-colors',
+				'border-border-subtle bg-surface/40 flex h-fit w-80 shrink-0 flex-col space-y-3 rounded-xl border p-3.5 transition-colors',
 				source && isDropTarget && source.data.groupId !== id && 'border-accent/40 bg-accent-subtle/30',
 			)}
 		>
@@ -49,31 +50,30 @@ export const TaskColumn: React.FC<Props> = ({ title, tasks, creationEnabled, def
 				/>
 			</div>
 
-			<div
-				ref={droppableRef}
-				className="flex min-h-28 flex-1 flex-col gap-3"
-			>
-				<AnimatePresence initial={false}>
-					{tasks.map(task => (
-						<Board.Task
-							groupId={id}
-							key={task.id}
-							task={task}
-						/>
-					))}
+			{(tasks.length > 0 || creationEnabled || (source && isDropTarget && source?.data.groupId != id)) && (
+				<div className="flex flex-col gap-3">
+					<AnimatePresence initial={false}>
+						{tasks.map(task => (
+							<Board.Task
+								groupId={id}
+								key={task.id}
+								task={task}
+							/>
+						))}
 
-					<AnimatePresence key={id}>
-						{source && isDropTarget && source?.data.groupId != id && <TaskLayout isDropPreview />}
+						<AnimatePresence key={id}>
+							{source && isDropTarget && source?.data.groupId != id && <TaskLayout isDropPreview />}
+						</AnimatePresence>
+
+						{creationEnabled && (
+							<Board.AddTask
+								groupId={id}
+								defaultValues={defaultValues}
+							/>
+						)}
 					</AnimatePresence>
-
-					{creationEnabled && (
-						<Board.AddTask
-							groupId={id}
-							defaultValues={defaultValues}
-						/>
-					)}
-				</AnimatePresence>
-			</div>
+				</div>
+			)}
 		</div>
 	);
 };

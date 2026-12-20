@@ -6,7 +6,7 @@ export const TaskLoader = () => {
 			{Array.from({ length: 4 }).map((_, columnIndex) => (
 				<div
 					key={columnIndex}
-					className="border-border-subtle bg-surface/40 flex w-80 shrink-0 flex-col gap-3.5 rounded-xl border p-4"
+					className="border-border-subtle bg-surface/40 flex h-fit w-80 shrink-0 flex-col space-y-3 rounded-xl border p-3.5"
 				>
 					<div className="flex items-center gap-2.5 px-0.5 py-0.5">
 						<Skeleton className="size-4 rounded-md" />

@@ -1,18 +1,6 @@
 import { formatGroupTitle } from '../utils/formatGroupTitle';
 import { cn } from '@/lib/utils';
-import {
-	AlertCircle,
-	ArrowDown,
-	ArrowUp,
-	Calendar,
-	CalendarDays,
-	CalendarRange,
-	CheckCircle2,
-	Clock,
-	Inbox,
-	Minus,
-	Sun,
-} from 'lucide-react';
+import { AlertCircle, Calendar, CalendarDays, CalendarRange, CheckCircle2, Clock, Inbox, Sun } from 'lucide-react';
 import React from 'react';
 
 interface GroupIconProps {
@@ -46,16 +34,16 @@ const GroupIcon: React.FC<GroupIconProps> = ({ id, title }) => {
 		return <CheckCircle2 className="text-success size-4 shrink-0" />;
 	}
 	if (id === 'priority:high' || title === 'High') {
-		return <ArrowUp className="text-priority-high-fg size-4 shrink-0" />;
+		return <span className="bg-priority-high-fg size-2.5 shrink-0 rounded-full" />;
 	}
 	if (id === 'priority:medium' || title === 'Medium') {
-		return <Minus className="text-priority-medium-fg size-4 shrink-0" />;
+		return <span className="bg-priority-medium-fg size-2.5 shrink-0 rounded-full" />;
 	}
 	if (id === 'priority:low' || title === 'Low') {
-		return <ArrowDown className="text-priority-low-fg size-4 shrink-0" />;
+		return <span className="bg-priority-low-fg size-2.5 shrink-0 rounded-full" />;
 	}
 	if (id === 'priority:default' || title === 'Default') {
-		return <Inbox className="text-text-subtle size-4 shrink-0" />;
+		return <span className="bg-text-subtle size-2.5 shrink-0 rounded-full" />;
 	}
 
 	return <Calendar className="text-text-muted size-4 shrink-0" />;
@@ -73,14 +61,14 @@ export const GroupHeader: React.FC<GroupHeaderProps> = ({ id, title, count, lead
 	const { label, isOverdue } = formatGroupTitle(id, title);
 
 	return (
-		<div className={cn('flex items-center gap-2.5', className)}>
+		<div className={cn('flex items-center gap-2', className)}>
 			{leading}
 			<GroupIcon
 				id={id}
 				title={title}
 			/>
 			<span className={cn('text-base font-semibold', isOverdue ? 'text-danger' : 'text-text-primary')}>{label}</span>
-			<span className="border-border-subtle bg-surface text-text-muted inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium tabular-nums">
+			<span className="bg-surface/50 text-text-subtle rounded px-1.5 py-0.5 text-xs font-medium tabular-nums">
 				{count}
 			</span>
 		</div>

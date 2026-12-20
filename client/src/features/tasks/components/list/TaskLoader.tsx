@@ -6,7 +6,7 @@ export const TaskLoader = () => {
 		<div className="flex flex-col">
 			<TaskViewTitle />
 
-			<div className="mt-6 flex w-full flex-col space-y-8">
+			<div className="mt-5 flex w-full flex-col space-y-8">
 				{Array.from({ length: 3 }).map((_, groupIndex) => (
 					<div
 						key={groupIndex}
@@ -30,8 +30,8 @@ export const TaskLoader = () => {
 									<div className="col-span-3 px-2.5">
 										<Skeleton className="h-4 w-24 rounded-md" />
 									</div>
-									<div className="col-span-2 px-2.5">
-										<Skeleton className="h-6 w-16 rounded-md" />
+									<div className="col-span-2">
+										<Skeleton className="h-7 w-20 rounded-md" />
 									</div>
 									<div className="col-span-1" />
 								</div>

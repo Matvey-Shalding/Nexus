@@ -19,7 +19,7 @@ export const TaskView: React.FC<Props> = ({ taskGroups }) => {
 	return (
 		<div className="flex flex-col">
 			<List.TaskViewTitle />
-			<div className="mt-6 flex w-full flex-col space-y-8">
+			<div className="mt-5 flex w-full flex-col space-y-8">
 				{taskGroups.map(taskGroup => (
 					<List.TaskRow
 						key={taskGroup.id}

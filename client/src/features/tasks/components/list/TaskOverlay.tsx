@@ -31,7 +31,7 @@ export const TaskOverlay: React.FC<Props> = ({ task }) => {
 				<span className="text-text-muted truncate text-sm">{date}</span>
 			</div>
 
-			<div className="col-span-2 px-2.5">
+			<div className="col-span-2">
 				<PriorityBadge priority={task.priority} />
 			</div>
 

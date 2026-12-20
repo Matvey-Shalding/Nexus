@@ -2,18 +2,17 @@
 
 import { useTaskActions } from '../../hooks/useTaskActions';
 import { useTaskController } from '../../hooks/useTaskController';
-import { TPriority } from '../../types/Priority';
 import { ITask } from '../../types/Task';
-import { priorityStyles } from '../../utils/getPriorityStyles';
 import { isTaskOverdue } from '../../utils/isTaskOverdue';
 import { PriorityBadge } from '../PriorityBadge';
+import { PriorityMenuContent } from '../PriorityMenuContent';
 import { TaskLayout } from './TaskLayout';
 import { cn } from '@/lib/utils';
 import { Calendar } from '@/shared/components/Calendar';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/shared/ui/dropdown-menu';
 import { Input } from '@/shared/ui/input';
-import { Calendar as CalendarIcon, Check, GripVertical, Trash2 } from 'lucide-react';
+import { Calendar as CalendarIcon, GripVertical, Trash2 } from 'lucide-react';
 import React from 'react';
 
 interface Props {
@@ -118,38 +117,18 @@ export const Task: React.FC<Props> = ({ task, groupId }) => {
 					<DropdownMenuTrigger
 						disabled={task.completed}
 						className={cn(
-							'flex h-9 w-full items-center rounded-lg px-2.5 text-left transition-colors outline-none',
-							!task.completed && 'hover:bg-surface',
+							'flex items-center rounded-md text-left transition-colors outline-none',
+							!task.completed && 'hover:opacity-90',
 							task.completed && 'cursor-default',
 						)}
 					>
 						<PriorityBadge priority={task.priority} />
 					</DropdownMenuTrigger>
 
-					<DropdownMenuContent
-						onPointerDown={e => {
-							e.preventDefault();
-							e.stopPropagation();
-						}}
-						className="flex min-w-48 flex-col gap-1 p-1.5"
-					>
-						{Object.keys(priorityStyles).map(key => {
-							const priority = Number(key) as TPriority;
-							const isSelected = task.priority === priority;
-
-							return (
-								<button
-									key={key}
-									type="button"
-									onClick={() => updatePriority(priority)}
-									className="hover:bg-surface-hover flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-sm transition-colors"
-								>
-									<PriorityBadge priority={priority} />
-									{isSelected && <Check className="text-accent size-4" />}
-								</button>
-							);
-						})}
-					</DropdownMenuContent>
+					<PriorityMenuContent
+						selectedPriority={task.priority}
+						onSelect={updatePriority}
+					/>
 				</DropdownMenu>
 			</div>
 

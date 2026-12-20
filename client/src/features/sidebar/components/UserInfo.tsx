@@ -9,10 +9,11 @@ import React from 'react';
 
 interface Props {
 	className?: string;
+	avatarClassName?: string;
 	showDetails?: boolean;
 }
 
-export const UserInfo: React.FC<Props> = ({ className, showDetails = true }) => {
+export const UserInfo: React.FC<Props> = ({ className, avatarClassName, showDetails = true }) => {
 	const { data: user, isPending } = useQuery({
 		...userOptions,
 		select: data => data.data,
@@ -20,7 +21,7 @@ export const UserInfo: React.FC<Props> = ({ className, showDetails = true }) => 
 
 	return (
 		<div className={cn('flex min-w-0 items-center gap-2.5 text-left text-sm', className)}>
-			<Avatar />
+			<Avatar className={avatarClassName} />
 			{showDetails && (
 				<div className="grid min-w-0 flex-1 text-left leading-tight">
 					{isPending ? (
