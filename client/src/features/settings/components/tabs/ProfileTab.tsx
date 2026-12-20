@@ -39,7 +39,7 @@ export const ProfileTab: React.FC = () => {
 	};
 
 	return (
-		<section className="w-full">
+		<section className="w-full space-y-6">
 			<SettingsTabTitle
 				title="Profile"
 				subtitle="Manage your personal information."
@@ -48,7 +48,7 @@ export const ProfileTab: React.FC = () => {
 				className="border-border-subtle bg-surface flex flex-col rounded-xl border p-6"
 				onSubmit={handleSubmit(onSubmit)}
 			>
-				<FieldGroup className="gap-5">
+				<FieldGroup className="gap-6">
 					<FormInput
 						fieldName="name"
 						control={control}
@@ -72,8 +72,8 @@ export const ProfileTab: React.FC = () => {
 						</InputGroupAddon>
 					</FormInput>
 				</FieldGroup>
-				<Separator className="my-5" />
-				<div className="flex items-center justify-end gap-2">
+				<Separator className="my-6" />
+				<div className="flex items-center justify-end gap-3">
 					<Button
 						type="button"
 						disabled={disabled}

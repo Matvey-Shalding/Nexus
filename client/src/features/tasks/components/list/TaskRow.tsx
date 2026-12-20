@@ -2,7 +2,8 @@
 
 import { DND_KIT_TYPES } from '../../config/dnd-kit';
 import { ITask, ITaskGroupDefaultValues } from '../../types/Task';
-import { formatGroupTitle } from '../../utils/formatGroupTitle';
+import { useAddTaskTrigger } from '../AddTaskTriggerContext';
+import { GroupHeader } from '../GroupHeader';
 import { List } from './List';
 import { TaskLayout } from './TaskLayout';
 import { cn } from '@/lib/utils';
@@ -10,7 +11,7 @@ import { CollisionPriority } from '@dnd-kit/abstract';
 import { useDragOperation, useDroppable } from '@dnd-kit/react';
 import { ChevronDown } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 
 interface Props {
 	className?: string;
@@ -35,7 +36,15 @@ export const TaskRow: React.FC<Props> = ({ title, tasks, creationEnabled, defaul
 
 	const [isGroupOpen, setIsGroupOpen] = React.useState(true);
 	const { source } = useDragOperation();
-	const { label, isOverdue } = formatGroupTitle(id, title);
+	const { pendingNewTask } = useAddTaskTrigger();
+	const handledNonceRef = useRef<number | null>(null);
+
+	useEffect(() => {
+		if (pendingNewTask && pendingNewTask.groupId === id && handledNonceRef.current !== pendingNewTask.nonce) {
+			handledNonceRef.current = pendingNewTask.nonce;
+			setIsGroupOpen(true);
+		}
+	}, [pendingNewTask, id]);
 
 	return (
 		<div
@@ -45,20 +54,21 @@ export const TaskRow: React.FC<Props> = ({ title, tasks, creationEnabled, defaul
 			<button
 				type="button"
 				onClick={() => setIsGroupOpen(prev => !prev)}
-				className="border-border-subtle hover:bg-surface/40 flex w-full items-center justify-between border-b px-2 py-2.5 text-left transition-colors"
+				className="border-border-subtle hover:bg-surface/60 flex w-full items-center justify-between rounded-lg border-b px-3 py-3 text-left transition-colors"
 			>
-				<div className="flex items-center gap-2">
-					<ChevronDown
-						className={cn(
-							'text-text-subtle size-4 shrink-0 transition-transform duration-200',
-							!isGroupOpen && '-rotate-90',
-						)}
-					/>
-					<span className={cn('text-sm font-semibold', isOverdue ? 'text-danger/80' : 'text-text-primary')}>
-						{label}
-					</span>
-					<span className="text-text-subtle text-xs tabular-nums">{tasks.length}</span>
-				</div>
+				<GroupHeader
+					id={id}
+					title={title}
+					count={tasks.length}
+					leading={
+						<ChevronDown
+							className={cn(
+								'text-text-subtle size-4 shrink-0 transition-transform duration-200',
+								!isGroupOpen && '-rotate-90',
+							)}
+						/>
+					}
+				/>
 			</button>
 
 			<AnimatePresence initial={false}>
@@ -84,7 +94,12 @@ export const TaskRow: React.FC<Props> = ({ title, tasks, creationEnabled, defaul
 								{source && isDropTarget && source?.data.groupId != id && <TaskLayout isDropPreview />}
 							</AnimatePresence>
 
-							{creationEnabled && <List.AddTask defaultValues={defaultValues} />}
+							{creationEnabled && (
+								<List.AddTask
+									groupId={id}
+									defaultValues={defaultValues}
+								/>
+							)}
 						</AnimatePresence>
 					</motion.div>
 				)}

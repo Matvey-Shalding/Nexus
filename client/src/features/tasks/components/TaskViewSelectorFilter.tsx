@@ -34,14 +34,14 @@ export const TaskViewSelectorFilter = <T extends string>({
 			>
 				<SelectTrigger
 					className={cn(
-						'h-9 w-full rounded-lg',
+						'h-11 w-full rounded-lg',
 						'border-border-subtle bg-canvas',
 						'transition-colors',
 						'hover:border-border-strong hover:bg-surface-hover',
 					)}
 				>
-					<div className="flex min-w-0 items-center gap-2">
-						<Icon className="text-text-subtle size-3.5 shrink-0" />
+					<div className="flex min-w-0 items-center gap-2.5">
+						<Icon className="text-text-subtle size-4 shrink-0" />
 						<SelectValue />
 					</div>
 				</SelectTrigger>
@@ -54,6 +54,7 @@ export const TaskViewSelectorFilter = <T extends string>({
 						<SelectItem
 							key={option.value}
 							value={option.value}
+							className="py-2"
 						>
 							{option.label}
 						</SelectItem>

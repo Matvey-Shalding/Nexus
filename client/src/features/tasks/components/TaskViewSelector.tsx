@@ -1,7 +1,7 @@
 'use client';
 
 import { taskGroupByOptions, taskSortByOptions, taskSortOrderOptions, taskViewOptions } from '../config/taskViewConfig';
-import { TaskViewState } from '../store/task.store';
+import { useTaskView } from './KanbanProvider';
 import { TaskViewSelectorFilter } from './TaskViewSelectorFilter';
 import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
@@ -10,10 +10,12 @@ import { ChevronDown, Layers3, ListOrdered, SlidersHorizontal, SortAsc } from 'l
 import { motion } from 'motion/react';
 import React from 'react';
 
-export const TaskViewSelector = ({ state }: { state: TaskViewState }) => {
+export const TaskViewSelector: React.FC = () => {
 	const [open, setOpen] = React.useState(false);
 
-	const { taskView, setTaskView, groupBy, setGroupBy, sortBy, setSortBy, sortOrder, setSortOrder } = state;
+	const { taskView, setTaskView, groupBy, setGroupBy, sortBy, setSortBy, sortOrder, setSortOrder } = useTaskView(
+		state => state,
+	);
 
 	return (
 		<Popover
@@ -22,28 +24,28 @@ export const TaskViewSelector = ({ state }: { state: TaskViewState }) => {
 		>
 			<PopoverTrigger
 				className={cn(
-					'border-border-subtle bg-surface text-text-primary flex h-8 items-center gap-1.5 rounded-lg border px-2.5',
+					'border-border-subtle bg-surface text-text-primary flex h-9 items-center gap-2 rounded-lg border px-3.5',
 					'text-sm font-medium transition-colors',
 					'hover:border-border-strong hover:bg-surface-hover',
 					'focus-visible:ring-accent/40 focus-visible:ring-2 focus-visible:outline-none',
 					open && 'border-border-strong bg-surface-hover',
 				)}
 			>
-				<SlidersHorizontal className="text-text-muted size-3.5" />
+				<SlidersHorizontal className="text-text-muted size-4" />
 				<span>View</span>
 				<ChevronDown
-					className={cn('text-text-subtle size-3.5 transition-transform duration-200', open && 'rotate-180')}
+					className={cn('text-text-subtle size-4 transition-transform duration-200', open && 'rotate-180')}
 				/>
 			</PopoverTrigger>
 
 			<PopoverContent
 				align="end"
 				sideOffset={8}
-				className="w-72 p-4 shadow-xl"
+				className="w-80 p-5 shadow-xl"
 			>
-				<div className="flex flex-col gap-4">
-					<section className="flex flex-col gap-2">
-						<span className="text-text-muted px-0.5 text-xs font-medium">Layout</span>
+				<div className="flex flex-col gap-5">
+					<section className="flex flex-col gap-2.5">
+						<span className="text-text-muted px-0.5 text-xs font-semibold tracking-wider uppercase">Layout</span>
 
 						<div className="bg-canvas border-border-subtle grid grid-cols-2 gap-1 rounded-lg border p-1">
 							{taskViewOptions.map(option => {
@@ -55,7 +57,7 @@ export const TaskViewSelector = ({ state }: { state: TaskViewState }) => {
 										type="button"
 										onClick={() => setTaskView(option.value)}
 										className={cn(
-											'relative flex h-8 items-center justify-center gap-1.5 rounded-md',
+											'relative flex h-9 items-center justify-center gap-2 rounded-md',
 											'text-sm font-medium transition-colors',
 											'focus-visible:ring-accent/40 focus-visible:ring-2 focus-visible:outline-none',
 											isActive ? 'text-text-primary' : 'text-text-muted hover:text-text-primary',
@@ -68,7 +70,7 @@ export const TaskViewSelector = ({ state }: { state: TaskViewState }) => {
 												className="bg-surface-hover absolute inset-0 rounded-md"
 											/>
 										)}
-										<option.icon className="relative z-10 size-3.5" />
+										<option.icon className="relative z-10 size-4" />
 										<span className="relative z-10">{option.label}</span>
 									</button>
 								);
@@ -78,7 +80,7 @@ export const TaskViewSelector = ({ state }: { state: TaskViewState }) => {
 
 					<Separator />
 
-					<section className="flex flex-col gap-3">
+					<section className="flex flex-col gap-3.5">
 						<TaskViewSelectorFilter
 							title="Group by"
 							icon={Layers3}

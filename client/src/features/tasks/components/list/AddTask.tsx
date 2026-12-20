@@ -3,24 +3,26 @@
 import { useAddTaskController } from '../../hooks/useAddTaskController';
 import { TPriority } from '../../types/Priority';
 import { ITaskGroupDefaultValues } from '../../types/Task';
-import { formatPriority } from '../../utils/formatPriority';
-import { getPriorityStyles, priorityStyles } from '../../utils/getPriorityStyles';
+import { priorityStyles } from '../../utils/getPriorityStyles';
+import { useAddTaskTrigger } from '../AddTaskTriggerContext';
+import { PriorityBadge } from '../PriorityBadge';
 import { TaskLayout } from './TaskLayout';
 import { cn } from '@/lib/utils';
 import { Calendar } from '@/shared/components/Calendar';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/shared/ui/dropdown-menu';
 import { Input } from '@/shared/ui/input';
-import { Check, GripVertical, Plus, Trash2 } from 'lucide-react';
+import { Calendar as CalendarIcon, Check, GripVertical, Plus, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 
 interface Props {
 	className?: string;
+	groupId?: string;
 	defaultValues: ITaskGroupDefaultValues | null;
 }
 
-export const AddTask: React.FC<Props> = ({ defaultValues }) => {
+export const AddTask: React.FC<Props> = ({ groupId, defaultValues }) => {
 	const {
 		mode,
 		setMode,
@@ -37,9 +39,28 @@ export const AddTask: React.FC<Props> = ({ defaultValues }) => {
 		setPriorityPopupOpen,
 		reset,
 		formattedDate,
-		priorityLabel,
-		styleClass,
 	} = useAddTaskController(defaultValues);
+
+	const { pendingNewTask } = useAddTaskTrigger();
+	const handledNonceRef = useRef<number | null>(null);
+
+	useEffect(() => {
+		if (
+			groupId &&
+			pendingNewTask &&
+			pendingNewTask.groupId === groupId &&
+			handledNonceRef.current !== pendingNewTask.nonce
+		) {
+			handledNonceRef.current = pendingNewTask.nonce;
+			setMode('focused');
+		}
+	}, [groupId, pendingNewTask, setMode]);
+
+	useEffect(() => {
+		if (mode === 'focused' && taskRef.current) {
+			taskRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+		}
+	}, [mode, taskRef]);
 
 	return (
 		<AnimatePresence
@@ -57,7 +78,7 @@ export const AddTask: React.FC<Props> = ({ defaultValues }) => {
 					<button
 						type="button"
 						onClick={() => setMode('focused')}
-						className="border-border-subtle text-text-subtle hover:bg-surface/60 hover:text-text-primary flex h-10 w-full items-center gap-2 border-b px-2 pl-9 text-sm transition-colors"
+						className="text-text-muted hover:bg-surface-hover hover:text-text-primary flex h-11 w-full items-center gap-2 rounded-lg px-3 pl-14 text-sm font-medium transition-colors"
 					>
 						<Plus className="size-4" />
 						<span>Add task</span>
@@ -75,15 +96,12 @@ export const AddTask: React.FC<Props> = ({ defaultValues }) => {
 						disableAnimation
 						taskRef={taskRef}
 					>
-						<div className="col-span-7 flex min-w-0 items-center gap-2">
-							<div className="text-text-subtle flex size-5 shrink-0 cursor-not-allowed items-center justify-center opacity-40">
+						<div className="col-span-6 flex min-w-0 items-center gap-3">
+							<div className="text-text-subtle flex size-8 shrink-0 cursor-not-allowed items-center justify-center opacity-40">
 								<GripVertical className="size-4" />
 							</div>
 
-							<Checkbox
-								disabled
-								className="size-4"
-							/>
+							<Checkbox disabled />
 
 							<Input
 								autoCapitalize="on"
@@ -91,16 +109,17 @@ export const AddTask: React.FC<Props> = ({ defaultValues }) => {
 								placeholder="Task title..."
 								value={title}
 								onChange={e => handleTitleUpdate(e.target.value)}
-								className="text-text-primary h-8 flex-1 rounded-none border-none bg-transparent px-1 text-sm font-medium shadow-none focus-visible:border-none focus-visible:ring-0"
+								className="text-text-primary h-9 flex-1 rounded-none border-none bg-transparent px-1 text-base font-medium shadow-none focus-visible:border-none focus-visible:ring-0"
 							/>
 						</div>
 
-						<div className="col-span-2 flex min-w-0 items-center">
+						<div className="col-span-3 flex min-w-0 items-center">
 							<DropdownMenu
 								open={datePopupOpen}
 								onOpenChange={setDatePopupOpen}
 							>
-								<DropdownMenuTrigger className="text-text-muted hover:bg-surface-hover hover:text-text-primary flex h-8 w-full items-center rounded-md px-2 text-left text-sm transition-colors outline-none">
+								<DropdownMenuTrigger className="text-text-muted hover:bg-surface hover:text-text-primary flex h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-sm transition-colors outline-none">
+									<CalendarIcon className="text-text-subtle size-4 shrink-0" />
 									<span className="truncate">{formattedDate}</span>
 								</DropdownMenuTrigger>
 								<DropdownMenuContent
@@ -124,16 +143,8 @@ export const AddTask: React.FC<Props> = ({ defaultValues }) => {
 								open={priorityPopupOpen}
 								onOpenChange={setPriorityPopupOpen}
 							>
-								<DropdownMenuTrigger className="hover:bg-surface-hover flex h-8 w-full items-center rounded-md px-2 text-left transition-colors outline-none">
-									{priority === 0 ? (
-										<span className="text-text-subtle text-sm">{priorityLabel}</span>
-									) : (
-										<span
-											className={cn('inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium', styleClass)}
-										>
-											{priorityLabel}
-										</span>
-									)}
+								<DropdownMenuTrigger className="hover:bg-surface flex h-9 w-full items-center rounded-lg px-2.5 text-left transition-colors outline-none">
+									<PriorityBadge priority={priority} />
 								</DropdownMenuTrigger>
 
 								<DropdownMenuContent
@@ -141,7 +152,7 @@ export const AddTask: React.FC<Props> = ({ defaultValues }) => {
 										e.preventDefault();
 										e.stopPropagation();
 									}}
-									className="flex min-w-44 flex-col gap-1 p-1.5"
+									className="flex min-w-48 flex-col gap-1 p-1.5"
 								>
 									{Object.keys(priorityStyles).map(key => {
 										const currentPriority = Number(key) as TPriority;
@@ -152,20 +163,11 @@ export const AddTask: React.FC<Props> = ({ defaultValues }) => {
 												key={key}
 												type="button"
 												onClick={() => handlePriorityUpdate(currentPriority)}
-												className="hover:bg-surface-hover flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-sm transition-colors"
-											>
-												{currentPriority === 0 ? (
-													<span className="text-text-subtle">{formatPriority(currentPriority)}</span>
-												) : (
-													<span
-														className={cn(
-															'inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium',
-															getPriorityStyles(currentPriority),
-														)}
-													>
-														{formatPriority(currentPriority)}
-													</span>
+												className={cn(
+													'hover:bg-surface-hover flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-sm transition-colors',
 												)}
+											>
+												<PriorityBadge priority={currentPriority} />
 												{isSelected && <Check className="text-accent size-4" />}
 											</button>
 										);
@@ -174,12 +176,12 @@ export const AddTask: React.FC<Props> = ({ defaultValues }) => {
 							</DropdownMenu>
 						</div>
 
-						<div className="col-span-1 flex items-center justify-end pr-1">
+						<div className="col-span-1 flex items-center justify-end">
 							<button
 								type="button"
 								onClick={() => reset()}
 								aria-label="Discard task"
-								className="text-text-subtle hover:bg-danger-subtle hover:text-danger flex size-7 items-center justify-center rounded-lg transition-colors"
+								className="text-text-subtle hover:bg-danger-subtle hover:text-danger flex size-8 items-center justify-center rounded-lg transition-colors"
 							>
 								<Trash2 className="size-4" />
 							</button>

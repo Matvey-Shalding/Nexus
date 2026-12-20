@@ -2,7 +2,7 @@
 
 import { DND_KIT_TYPES } from '../../config/dnd-kit';
 import { ITask, ITaskGroupDefaultValues } from '../../types/Task';
-import { formatGroupTitle } from '../../utils/formatGroupTitle';
+import { GroupHeader } from '../GroupHeader';
 import { Board } from './Board';
 import { TaskLayout } from './TaskLayout';
 import { cn } from '@/lib/utils';
@@ -33,27 +33,25 @@ export const TaskColumn: React.FC<Props> = ({ title, tasks, creationEnabled, def
 	});
 
 	const { source } = useDragOperation();
-	const { label, isOverdue } = formatGroupTitle(id, title);
 
 	return (
 		<div
 			className={cn(
-				'border-border-subtle bg-surface/40 flex min-w-72 flex-1 flex-col gap-3 rounded-xl border p-3 transition-colors',
+				'border-border-subtle bg-surface/40 flex w-80 shrink-0 flex-col gap-3.5 rounded-xl border p-4 transition-colors',
 				source && isDropTarget && source.data.groupId !== id && 'border-accent/40 bg-accent-subtle/30',
 			)}
 		>
-			<div className="flex items-center justify-between px-1 py-0.5">
-				<div className="flex items-center gap-2">
-					<span className={cn('text-sm font-semibold', isOverdue ? 'text-danger/80' : 'text-text-primary')}>
-						{label}
-					</span>
-					<span className="text-text-subtle text-xs tabular-nums">{tasks.length}</span>
-				</div>
+			<div className="px-0.5 py-0.5">
+				<GroupHeader
+					id={id}
+					title={title}
+					count={tasks.length}
+				/>
 			</div>
 
 			<div
 				ref={droppableRef}
-				className="flex min-h-24 flex-1 flex-col gap-2.5"
+				className="flex min-h-28 flex-1 flex-col gap-3"
 			>
 				<AnimatePresence initial={false}>
 					{tasks.map(task => (
@@ -68,7 +66,12 @@ export const TaskColumn: React.FC<Props> = ({ title, tasks, creationEnabled, def
 						{source && isDropTarget && source?.data.groupId != id && <TaskLayout isDropPreview />}
 					</AnimatePresence>
 
-					{creationEnabled && <Board.AddTask defaultValues={defaultValues} />}
+					{creationEnabled && (
+						<Board.AddTask
+							groupId={id}
+							defaultValues={defaultValues}
+						/>
+					)}
 				</AnimatePresence>
 			</div>
 		</div>

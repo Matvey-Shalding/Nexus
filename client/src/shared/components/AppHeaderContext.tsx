@@ -1,18 +1,21 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 interface AppHeaderContextValue {
-	actions: React.ReactNode;
-	setActions: React.Dispatch<React.SetStateAction<React.ReactNode>>;
+	actionsContainer: HTMLDivElement | null;
+	setActionsContainer: React.Dispatch<React.SetStateAction<HTMLDivElement | null>>;
 }
 
 const AppHeaderContext = createContext<AppHeaderContextValue | null>(null);
 
 export const AppHeaderProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-	const [actions, setActions] = useState<React.ReactNode>(null);
+	const [actionsContainer, setActionsContainer] = useState<HTMLDivElement | null>(null);
 
-	return <AppHeaderContext.Provider value={{ actions, setActions }}>{children}</AppHeaderContext.Provider>;
+	return (
+		<AppHeaderContext.Provider value={{ actionsContainer, setActionsContainer }}>{children}</AppHeaderContext.Provider>
+	);
 };
 
 export function useAppHeader() {
@@ -24,12 +27,11 @@ export function useAppHeader() {
 }
 
 export const AppHeaderActions: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-	const { setActions } = useAppHeader();
+	const { actionsContainer } = useAppHeader();
 
-	useEffect(() => {
-		setActions(children);
-		return () => setActions(null);
-	}, [children, setActions]);
+	if (!actionsContainer) {
+		return null;
+	}
 
-	return null;
+	return createPortal(children, actionsContainer);
 };

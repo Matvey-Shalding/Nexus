@@ -59,55 +59,64 @@ export function Provider({
 	};
 
 	return (
-		<div className="border-border-subtle bg-surface overflow-hidden rounded-xl border p-5">
-			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-				<div className="flex min-w-0 items-start gap-3.5 sm:items-center">
-					<div className="border-border-subtle bg-surface-hover flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border">
+		<div className="border-border-subtle bg-surface overflow-hidden rounded-xl border p-6">
+			<div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+				<div className="flex min-w-0 items-start gap-4 sm:items-center">
+					<div className="border-border-subtle bg-surface-hover flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border">
 						{icon_path && !iconFailed ? (
 							// eslint-disable-next-line @next/next/no-img-element
 							<img
 								src={icon_path}
 								alt={`${name} icon`}
-								className="size-5 object-contain"
+								className="size-6 object-contain"
 								onError={() => setIconFailed(true)}
 							/>
 						) : (
-							<Cpu className="text-text-muted size-5" />
+							<Cpu className="text-text-muted size-6" />
 						)}
 					</div>
 
-					<div className="min-w-0 space-y-1">
-						<div className="flex flex-wrap items-center gap-2">
-							<h3 className="text-text-primary text-sm font-semibold">{name}</h3>
+					<div className="min-w-0 space-y-1.5">
+						<div className="flex flex-wrap items-center gap-2.5">
+							<h3 className="text-text-primary text-base font-semibold">{name}</h3>
 							{isConnected && (
 								<>
-									<Badge variant="success">Connected</Badge>
-									<span className="text-text-muted inline-flex items-center gap-1.5 text-xs">
+									<Badge
+										variant="success"
+										className="h-auto px-2.5 py-1 text-xs font-medium"
+									>
+										Connected
+									</Badge>
+									<span className="border-border-subtle bg-canvas text-text-muted inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium">
 										<span className="bg-success size-2 rounded-full" />
 										Active
 									</span>
 								</>
 							)}
 						</div>
-						<p className="text-text-muted text-sm">{description}</p>
-						{isConnected && keyHint && <p className="text-text-subtle font-mono text-xs">{keyHint}</p>}
+						<p className="text-text-muted text-sm leading-relaxed">{description}</p>
+						{isConnected && keyHint && (
+							<div className="pt-0.5">
+								<span className="border-border-subtle bg-canvas text-text-muted inline-flex rounded-md border px-2 py-0.5 font-mono text-xs">
+									{keyHint}
+								</span>
+							</div>
+						)}
 					</div>
 				</div>
 
-				<div className="flex shrink-0 items-center gap-2 self-end sm:self-center">
+				<div className="flex shrink-0 items-center gap-2.5 self-end sm:self-center">
 					{isConnected ? (
 						<>
 							<Button
 								type="button"
 								variant="outline"
-								size="sm"
 							>
 								Test connection
 							</Button>
 							<Button
 								type="button"
 								variant="secondary"
-								size="sm"
 							>
 								Disconnect
 							</Button>
@@ -115,7 +124,6 @@ export function Provider({
 					) : (
 						<Button
 							type="button"
-							size="sm"
 							onClick={() => setIsExpanded(prev => !prev)}
 							aria-expanded={isExpanded}
 						>
@@ -136,10 +144,15 @@ export function Provider({
 						onSubmit={handleSubmit}
 						className="overflow-hidden"
 					>
-						<div className="border-border-subtle mt-4 space-y-4 border-t pt-4">
+						<div className="border-border-subtle mt-5 space-y-5 border-t pt-5">
 							{requires_api_key && (
-								<div className="space-y-1.5">
-									<Label htmlFor={`${slug}-api-key`}>API key</Label>
+								<div className="space-y-2">
+									<Label
+										htmlFor={`${slug}-api-key`}
+										className="text-text-primary text-sm font-medium"
+									>
+										API key
+									</Label>
 									<Input
 										id={`${slug}-api-key`}
 										type="password"
@@ -152,8 +165,13 @@ export function Provider({
 							)}
 
 							{requires_base_url && (
-								<div className="space-y-1.5">
-									<Label htmlFor={`${slug}-base-url`}>Base URL</Label>
+								<div className="space-y-2">
+									<Label
+										htmlFor={`${slug}-base-url`}
+										className="text-text-primary text-sm font-medium"
+									>
+										Base URL
+									</Label>
 									<Input
 										id={`${slug}-base-url`}
 										type="url"
@@ -165,8 +183,13 @@ export function Provider({
 							)}
 
 							{requires_model_name && (
-								<div className="space-y-1.5">
-									<Label htmlFor={`${slug}-model`}>Model</Label>
+								<div className="space-y-2">
+									<Label
+										htmlFor={`${slug}-model`}
+										className="text-text-primary text-sm font-medium"
+									>
+										Model
+									</Label>
 									<Input
 										id={`${slug}-model`}
 										type="text"
@@ -177,21 +200,15 @@ export function Provider({
 								</div>
 							)}
 
-							<div className="flex items-center justify-end gap-2 pt-1">
+							<div className="flex items-center justify-end gap-3 pt-1">
 								<Button
 									type="button"
 									variant="secondary"
-									size="sm"
 									onClick={handleCancel}
 								>
 									Cancel
 								</Button>
-								<Button
-									type="submit"
-									size="sm"
-								>
-									Save
-								</Button>
+								<Button type="submit">Save</Button>
 							</div>
 						</div>
 					</motion.form>

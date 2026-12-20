@@ -16,8 +16,8 @@ export const SidebarHeader: React.FC = () => {
 				href={Routes.TASKS}
 				className={
 					isCollapsed
-						? 'flex size-9 items-center justify-center rounded-lg transition-opacity hover:opacity-90'
-						: 'flex items-center rounded-lg px-1.5 py-1 transition-opacity hover:opacity-90'
+						? 'flex size-10 items-center justify-center rounded-lg transition-opacity hover:opacity-90'
+						: 'flex items-center rounded-lg px-2 py-1 transition-opacity hover:opacity-90'
 				}
 			>
 				<Logo showText={!isCollapsed} />

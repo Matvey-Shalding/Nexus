@@ -62,30 +62,39 @@ export const TelegramTab: React.FC = () => {
 	};
 
 	return (
-		<section className="w-full">
+		<section className="w-full space-y-6">
 			<SettingsTabTitle
 				title="Telegram"
 				subtitle="Connect your Telegram account to manage Nexus on the go."
 			/>
-			<div className="border-border-subtle bg-surface rounded-xl border p-5">
-				<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-					<div className="flex items-center gap-3.5">
-						<div className="border-border-subtle bg-surface-hover flex size-10 shrink-0 items-center justify-center rounded-lg border">
-							<Send className="text-text-muted size-5" />
+			<div className="border-border-subtle bg-surface rounded-xl border p-6">
+				<div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+					<div className="flex items-center gap-4">
+						<div className="border-border-subtle bg-surface-hover flex size-12 shrink-0 items-center justify-center rounded-xl border">
+							<Send className="text-text-muted size-6" />
 						</div>
 
-						<div className="space-y-0.5">
-							<div className="flex items-center gap-2">
-								<h3 className="text-text-primary text-sm font-semibold">Telegram</h3>
-								{isConnected && <Badge variant="success">Connected</Badge>}
+						<div className="space-y-1">
+							<div className="flex items-center gap-2.5">
+								<h3 className="text-text-primary text-base font-semibold">Telegram</h3>
+								{isConnected && (
+									<Badge
+										variant="success"
+										className="h-auto px-2.5 py-1 text-xs font-medium"
+									>
+										Connected
+									</Badge>
+								)}
 							</div>
 
 							{isConnected ? (
-								<p className="text-text-muted text-sm">
+								<p className="text-text-muted text-sm leading-relaxed">
 									Connected to <span className="text-text-primary font-medium">@{telegramUsername}</span>
 								</p>
 							) : (
-								<p className="text-text-muted text-sm">Connect your Telegram account to use Nexus from Telegram.</p>
+								<p className="text-text-muted text-sm leading-relaxed">
+									Connect your Telegram account to use Nexus from Telegram.
+								</p>
 							)}
 						</div>
 					</div>
@@ -94,7 +103,6 @@ export const TelegramTab: React.FC = () => {
 						<Button
 							type="button"
 							onClick={handleDisconnect}
-							size="sm"
 							variant="destructive"
 						>
 							Disconnect
@@ -102,12 +110,11 @@ export const TelegramTab: React.FC = () => {
 					) : (
 						<Button
 							type="button"
-							size="sm"
 							disabled={isGeneratingLink}
 							onClick={() => generateLink()}
 						>
 							{isGeneratingLink ? (
-								<span className="flex items-center gap-1.5">
+								<span className="flex items-center gap-2">
 									<Loader className="size-4 animate-spin" />
 									Connecting...
 								</span>

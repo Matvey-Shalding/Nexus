@@ -34,8 +34,8 @@ export const UserDropdown: React.FC<Props> = ({ isMobile, setIsDialogOpen, open 
 		>
 			<DropdownMenuTrigger
 				className={cn(
-					'hover:bg-surface-hover flex w-full items-center gap-2 rounded-lg p-1.5 transition-colors',
-					isCollapsed && 'mx-auto size-9 justify-center p-0',
+					'hover:bg-surface-hover flex w-full items-center gap-3 rounded-lg p-3 transition-colors',
+					isCollapsed && 'mx-auto size-11 justify-center p-0',
 				)}
 			>
 				<UserInfo showDetails={!isCollapsed} />
@@ -49,26 +49,30 @@ export const UserDropdown: React.FC<Props> = ({ isMobile, setIsDialogOpen, open 
 				)}
 			</DropdownMenuTrigger>
 			<DropdownMenuContent
-				className="min-w-56"
+				className="min-w-60"
 				side={isMobile ? 'bottom' : 'right'}
 				align="end"
 				sideOffset={8}
 			>
 				<DropdownMenuLabel className="p-0 font-normal">
 					<UserInfo
-						className="px-2 py-1.5"
+						className="px-2.5 py-2"
 						showDetails
 					/>
 				</DropdownMenuLabel>
 				<DropdownMenuSeparator />
 				<DropdownMenuGroup>
-					<DropdownMenuItem onClick={() => router.push(Routes.SETTINGS_PROFILE)}>
+					<DropdownMenuItem
+						className="py-2"
+						onClick={() => router.push(Routes.SETTINGS_PROFILE)}
+					>
 						<Settings />
 						<span>Settings</span>
 					</DropdownMenuItem>
 				</DropdownMenuGroup>
 				<DropdownMenuSeparator />
 				<DropdownMenuItem
+					className="py-2"
 					variant="destructive"
 					onClick={() => setIsDialogOpen(true)}
 				>

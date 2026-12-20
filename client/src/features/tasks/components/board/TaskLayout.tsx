@@ -19,7 +19,7 @@ export const TaskLayout = forwardRef<HTMLDivElement, Props>(
 		const mergedRef = useMergedRefs(taskRef, ref);
 
 		const className = cn(
-			'group/task border-border-subtle bg-surface flex w-full flex-col gap-3 rounded-xl border p-3 transition-colors',
+			'group/task border-border-subtle bg-surface flex w-full flex-col space-y-3 rounded-xl border p-4 transition-colors',
 			!isCompleted && 'hover:border-border-strong',
 			isCompleted && 'opacity-50',
 			isDragging && 'border-border-strong pointer-events-none scale-95 border-dashed opacity-60',
@@ -29,7 +29,7 @@ export const TaskLayout = forwardRef<HTMLDivElement, Props>(
 			return (
 				<motion.div
 					initial={{ height: 0, opacity: 0 }}
-					animate={{ height: '84px', opacity: 1 }}
+					animate={{ height: '104px', opacity: 1 }}
 					exit={{ height: 0, opacity: 0 }}
 					transition={{ duration: 0.2, ease: 'easeOut' }}
 					className="border-accent/40 bg-accent-subtle w-full rounded-xl border border-dashed"

@@ -7,7 +7,7 @@ import React from 'react';
 export const SidebarContent: React.FC = () => {
 	return (
 		<Content>
-			<SidebarGroup className="p-2">
+			<SidebarGroup className="p-2.5">
 				<SidebarNavigation />
 			</SidebarGroup>
 		</Content>

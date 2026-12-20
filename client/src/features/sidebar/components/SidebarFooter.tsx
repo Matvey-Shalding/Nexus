@@ -26,7 +26,7 @@ export const SidebarFooter: React.FC = () => {
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 
 	return (
-		<Footer className="border-border-subtle border-t p-2">
+		<Footer className="border-border-subtle border-t p-2.5">
 			<Suspense fallback={null}>
 				<TelegramConnectRedirect />
 			</Suspense>

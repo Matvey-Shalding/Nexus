@@ -9,10 +9,10 @@ interface Props {
 
 export const Logo: React.FC<Props> = ({ className, showText = true }) => {
 	return (
-		<div className={cn('flex items-center gap-2.5 overflow-hidden', className)}>
-			<LogoIcon className="size-6 shrink-0" />
+		<div className={cn('flex items-center gap-3 overflow-hidden', className)}>
+			<LogoIcon className="size-7 shrink-0" />
 			{showText && (
-				<span className="font-heading text-text-primary truncate text-base font-semibold tracking-widest uppercase">
+				<span className="font-heading text-text-primary truncate text-lg font-semibold tracking-widest uppercase">
 					Nexus
 				</span>
 			)}

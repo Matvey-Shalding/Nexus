@@ -18,16 +18,16 @@ export const AppearanceTab: React.FC = () => {
 	const isLight = isMounted && (theme === 'system' ? resolvedTheme : theme) === 'light';
 
 	return (
-		<section className="w-full">
+		<section className="w-full space-y-6">
 			<SettingsTabTitle
 				title="Appearance"
 				subtitle="Customize the look and feel of your workspace."
 			/>
-			<div className="border-border-subtle bg-surface flex items-center justify-between gap-4 rounded-xl border p-5">
-				<div className="space-y-0.5">
+			<div className="border-border-subtle bg-surface flex items-center justify-between gap-6 rounded-xl border p-6">
+				<div className="space-y-1">
 					<Label
 						htmlFor="theme"
-						className="text-text-primary text-sm font-medium"
+						className="text-text-primary text-base font-medium"
 					>
 						Light mode
 					</Label>

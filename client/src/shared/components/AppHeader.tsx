@@ -55,19 +55,19 @@ function getBreadcrumbs(pathname: string): Crumb[] {
 
 export const AppHeader: React.FC = () => {
 	const pathname = usePathname();
-	const { actions } = useAppHeader();
+	const { setActionsContainer } = useAppHeader();
 	const crumbs = getBreadcrumbs(pathname);
 
 	return (
-		<header className="border-border-subtle bg-canvas/90 sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between gap-4 border-b px-4 backdrop-blur-sm">
-			<div className="flex min-w-0 items-center gap-2.5">
-				<SidebarTrigger className="text-text-muted hover:bg-surface-hover hover:text-text-primary size-8 rounded-lg" />
+		<header className="border-border-subtle bg-canvas/90 sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-4 border-b px-6 backdrop-blur-sm">
+			<div className="flex min-w-0 items-center gap-3">
+				<SidebarTrigger className="text-text-muted hover:bg-surface-hover hover:text-text-primary size-9 rounded-lg [&_svg]:size-5" />
 				<Separator
 					orientation="vertical"
-					className="h-4"
+					className="h-5"
 				/>
 				<Breadcrumb>
-					<BreadcrumbList className="gap-1.5 text-sm sm:gap-1.5">
+					<BreadcrumbList className="gap-2 text-base sm:gap-2">
 						{crumbs.map((crumb, index) => {
 							const isLast = index === crumbs.length - 1;
 
@@ -75,17 +75,19 @@ export const AppHeader: React.FC = () => {
 								<React.Fragment key={crumb.label}>
 									<BreadcrumbItem>
 										{isLast || !crumb.href ? (
-											<BreadcrumbPage className="text-text-primary font-medium">{crumb.label}</BreadcrumbPage>
+											<BreadcrumbPage className="text-text-primary text-base font-semibold">
+												{crumb.label}
+											</BreadcrumbPage>
 										) : (
 											<BreadcrumbLink
-												className="text-text-muted hover:text-text-primary"
+												className="text-text-muted hover:text-text-primary text-base font-medium"
 												render={<Link href={crumb.href} />}
 											>
 												{crumb.label}
 											</BreadcrumbLink>
 										)}
 									</BreadcrumbItem>
-									{!isLast && <BreadcrumbSeparator className="text-text-subtle" />}
+									{!isLast && <BreadcrumbSeparator className="text-text-subtle [&>svg]:size-4" />}
 								</React.Fragment>
 							);
 						})}
@@ -93,7 +95,10 @@ export const AppHeader: React.FC = () => {
 				</Breadcrumb>
 			</div>
 
-			{actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+			<div
+				ref={setActionsContainer}
+				className="flex shrink-0 items-center gap-2.5"
+			/>
 		</header>
 	);
 };

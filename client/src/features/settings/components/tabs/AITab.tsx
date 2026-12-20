@@ -13,38 +13,38 @@ export const AITab: React.FC = () => {
 	const { data: providers, isPending } = useQuery(providerOptions());
 
 	return (
-		<section className="w-full">
+		<section className="w-full space-y-6">
 			<SettingsTabTitle
 				title="AI"
 				subtitle="Manage AI providers and model connections."
 			/>
 
-			<div className="flex flex-col gap-4">
-				<Alert className="flex items-center gap-3.5">
-					<div className="border-border-subtle bg-surface-hover flex size-8 shrink-0 items-center justify-center rounded-lg border">
-						<Lock className="text-text-muted size-4" />
+			<div className="flex flex-col gap-5">
+				<Alert className="flex items-center gap-3 p-4">
+					<div className="border-border-subtle bg-surface-hover flex size-10 shrink-0 items-center justify-center rounded-lg border">
+						<Lock className="text-text-muted size-5" />
 					</div>
-					<AlertDescription>
+					<AlertDescription className="text-sm leading-relaxed">
 						Your credentials are encrypted at rest and never stored in plain text. Requests route directly to your
 						configured providers.
 					</AlertDescription>
 				</Alert>
 
 				{isPending ? (
-					<div className="flex flex-col gap-3">
+					<div className="flex flex-col gap-4">
 						{Array.from({ length: 3 }).map((_, index) => (
 							<div
 								key={index}
-								className="border-border-subtle bg-surface flex items-center justify-between gap-4 rounded-xl border p-5"
+								className="border-border-subtle bg-surface flex items-center justify-between gap-5 rounded-xl border p-6"
 							>
-								<div className="flex items-center gap-3.5">
-									<Skeleton className="size-10 rounded-lg" />
-									<div className="space-y-2">
-										<Skeleton className="h-4 w-28" />
-										<Skeleton className="h-3.5 w-64" />
+								<div className="flex items-center gap-4">
+									<Skeleton className="size-12 rounded-xl" />
+									<div className="space-y-2.5">
+										<Skeleton className="h-5 w-32" />
+										<Skeleton className="h-4 w-72" />
 									</div>
 								</div>
-								<Skeleton className="h-8 w-32 rounded-lg" />
+								<Skeleton className="h-10 w-36 rounded-lg" />
 							</div>
 						))}
 					</div>
@@ -53,7 +53,7 @@ export const AITab: React.FC = () => {
 						No AI providers are available right now.
 					</div>
 				) : (
-					<div className="flex flex-col gap-3">
+					<div className="flex flex-col gap-4">
 						{providers.map(provider => (
 							<Provider
 								key={provider.slug}

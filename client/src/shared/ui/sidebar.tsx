@@ -16,9 +16,9 @@ import * as React from 'react';
 
 const SIDEBAR_COOKIE_NAME = 'sidebar_state';
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
-const SIDEBAR_WIDTH = '15rem';
+const SIDEBAR_WIDTH = '16rem';
 const SIDEBAR_WIDTH_MOBILE = '18rem';
-const SIDEBAR_WIDTH_ICON = '3.5rem';
+const SIDEBAR_WIDTH_ICON = '4rem';
 const SIDEBAR_KEYBOARD_SHORTCUT = 'b';
 
 type SidebarContextProps = {
@@ -312,7 +312,7 @@ function SidebarHeader({ className, ...props }: React.ComponentProps<'div'>) {
 			data-slot="sidebar-header"
 			data-sidebar="header"
 			className={cn(
-				'flex h-12 shrink-0 items-center px-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0',
+				'flex h-14 shrink-0 items-center px-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0',
 				className,
 			)}
 			{...props}
