@@ -1,8 +1,8 @@
 'use client';
 
-import { deleteAccount } from '../../api/deleteAccount';
-import { getLink } from '../../api/getLink';
-import { accountOptions } from '../../api/queries';
+import { telegramAccountOptions } from '../../api/queries';
+import { deleteTelegramAccount } from '../../api/telegram/deleteTelegramAccount';
+import { getLink } from '../../api/telegram/getLink';
 import { SettingsTabTitle } from '../SettingsTabTitle';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
@@ -27,14 +27,14 @@ export const TelegramTab: React.FC = () => {
 		return () => clearTimeout(timeout);
 	}, [isGeneratingLink]);
 
-	const { data } = useQuery(accountOptions());
+	const { data } = useQuery(telegramAccountOptions());
 
 	const { mutateAsync: disconnectAccount } = useMutation({
-		mutationKey: ['account'],
-		mutationFn: deleteAccount,
+		mutationKey: [telegramAccountOptions().queryKey],
+		mutationFn: deleteTelegramAccount,
 		onSuccess: () => {
 			queryClient.invalidateQueries({
-				queryKey: accountOptions().queryKey,
+				queryKey: telegramAccountOptions().queryKey,
 			});
 		},
 	});

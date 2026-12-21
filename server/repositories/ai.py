@@ -1,5 +1,5 @@
 from app.models import AI_Provider, UserProvider
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -16,10 +16,21 @@ class AIRepository:
 
         return res
 
-    async def get_provider(self, db: AsyncSession, slug: str) -> AI_Provider | None:
+    async def get_provider(
+        self, db: AsyncSession, provider_id: int
+    ) -> AI_Provider | None:
         return (
-            await db.execute(select(AI_Provider).where(AI_Provider.slug == slug))
+            await db.execute(select(AI_Provider).where(AI_Provider.id == provider_id))
         ).scalar_one_or_none()
 
-    async def add_provider(self, db: AsyncSession, provider: UserProvider) -> None:
+    def add_provider(self, db: AsyncSession, provider: UserProvider) -> None:
         db.add(provider)
+
+    async def delete_provider(
+        self, db: AsyncSession, user_id: int, provider_id: int
+    ) -> None:
+        await db.execute(
+            delete(UserProvider).where(
+                UserProvider.user_id == user_id, UserProvider.provider_id == provider_id
+            )
+        )

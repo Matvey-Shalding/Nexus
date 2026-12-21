@@ -4,7 +4,7 @@ import { useProfileForm } from '../../hooks/useProfileForm';
 import { TEditProfileSchema } from '../../schemas/editProfileSchema';
 import { SettingsTabTitle } from '../SettingsTabTitle';
 import { useCurrentUser, useUpdateUser } from '@/features/auth';
-import { FormInput } from '@/shared/components/FormInput';
+import { ControlledInput } from '@/shared/components/ControlledInput';
 import { Button } from '@/shared/ui/button';
 import { FieldGroup } from '@/shared/ui/field';
 import { InputGroupAddon } from '@/shared/ui/input-group';
@@ -49,7 +49,7 @@ export const ProfileTab: React.FC = () => {
 				onSubmit={handleSubmit(onSubmit)}
 			>
 				<FieldGroup className="gap-6">
-					<FormInput
+					<ControlledInput
 						fieldName="name"
 						control={control}
 						label="Name"
@@ -59,8 +59,8 @@ export const ProfileTab: React.FC = () => {
 						<InputGroupAddon>
 							<User className="size-4" />
 						</InputGroupAddon>
-					</FormInput>
-					<FormInput
+					</ControlledInput>
+					<ControlledInput
 						fieldName="email"
 						control={control}
 						label="Email"
@@ -70,7 +70,7 @@ export const ProfileTab: React.FC = () => {
 						<InputGroupAddon>
 							<Mail className="size-4" />
 						</InputGroupAddon>
-					</FormInput>
+					</ControlledInput>
 				</FieldGroup>
 				<Separator className="my-6" />
 				<div className="flex items-center justify-end gap-3">

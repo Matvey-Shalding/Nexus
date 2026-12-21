@@ -3,7 +3,7 @@
 import { useLoginForm } from '..';
 import { useLogIn } from '../hooks/useLogIn';
 import { cn } from '@/lib/utils';
-import { FormInput } from '@/shared/components/FormInput';
+import { ControlledInput } from '@/shared/components/ControlledInput';
 import { Routes } from '@/shared/config/routes';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
@@ -36,7 +36,7 @@ export const LoginForm: React.FC<Props> = memo(({ className }: { className?: str
 				<CardContent>
 					<form onSubmit={handleSubmit(onSubmit)}>
 						<FieldGroup>
-							<FormInput
+							<ControlledInput
 								autoFocus
 								fieldName="email"
 								control={control}
@@ -47,9 +47,9 @@ export const LoginForm: React.FC<Props> = memo(({ className }: { className?: str
 								<InputGroupAddon>
 									<Mail className="size-4.5" />
 								</InputGroupAddon>
-							</FormInput>
+							</ControlledInput>
 
-							<FormInput
+							<ControlledInput
 								fieldName="password"
 								control={control}
 								label="Password"
@@ -62,7 +62,7 @@ export const LoginForm: React.FC<Props> = memo(({ className }: { className?: str
 									</InputGroupAddon>
 									<InputGroupAddon align="inline-end"></InputGroupAddon>
 								</>
-							</FormInput>
+							</ControlledInput>
 
 							<Field>
 								<div className="flex flex-col gap-y-1">

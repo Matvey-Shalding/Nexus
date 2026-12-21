@@ -1,7 +1,7 @@
 export interface IProvider {
 	name: string;
 
-	slug: string;
+	id: number;
 
 	description: string;
 
@@ -14,7 +14,7 @@ export interface IProvider {
 	requires_model_name: boolean;
 }
 
-interface ProviderItem {
+export interface ProviderItem {
 	encrypted_api_key?: string;
 	base_url?: string;
 	model?: string;
@@ -22,3 +22,9 @@ interface ProviderItem {
 }
 
 export type GetProviderResponse = IProvider[];
+
+export interface ConnectProviderRequest {
+	api_key?: string;
+	base_url?: string;
+	default_model?: string;
+}

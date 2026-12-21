@@ -3,7 +3,7 @@
 import { useRegisterForm } from '..';
 import { useRegister } from '../hooks/useRegister';
 import { cn } from '@/lib/utils';
-import { FormInput } from '@/shared/components/FormInput';
+import { ControlledInput } from '@/shared/components/ControlledInput';
 import { Routes } from '@/shared/config/routes';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
@@ -36,7 +36,7 @@ export const RegisterForm: React.FC<Props> = memo(({ className }: { className?: 
 				<CardContent>
 					<form onSubmit={handleSubmit(onSubmit)}>
 						<FieldGroup>
-							<FormInput
+							<ControlledInput
 								autoFocus
 								fieldName="name"
 								control={control}
@@ -47,8 +47,8 @@ export const RegisterForm: React.FC<Props> = memo(({ className }: { className?: 
 								<InputGroupAddon>
 									<User className="size-4.5" />
 								</InputGroupAddon>
-							</FormInput>
-							<FormInput
+							</ControlledInput>
+							<ControlledInput
 								fieldName="email"
 								control={control}
 								label="Email"
@@ -58,10 +58,10 @@ export const RegisterForm: React.FC<Props> = memo(({ className }: { className?: 
 								<InputGroupAddon>
 									<Mail className="size-4.5" />
 								</InputGroupAddon>
-							</FormInput>
+							</ControlledInput>
 							<Field>
 								<Field className="grid grid-cols-2 gap-4">
-									<FormInput
+									<ControlledInput
 										fieldName="password"
 										control={control}
 										label="Password"
@@ -73,8 +73,8 @@ export const RegisterForm: React.FC<Props> = memo(({ className }: { className?: 
 												<Lock className="size-4.5" />
 											</InputGroupAddon>
 										</>
-									</FormInput>
-									<FormInput
+									</ControlledInput>
+									<ControlledInput
 										fieldName="confirmPassword"
 										control={control}
 										label="Confirm Password"
@@ -86,7 +86,7 @@ export const RegisterForm: React.FC<Props> = memo(({ className }: { className?: 
 												<Lock className="size-4.5" />
 											</InputGroupAddon>
 										</>
-									</FormInput>
+									</ControlledInput>
 								</Field>
 							</Field>
 							<Field>

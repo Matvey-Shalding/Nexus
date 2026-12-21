@@ -19,11 +19,22 @@ async def get_providers(db: db_dependency, current_user: user_dependency):
     return await ai_service.get_providers(db, current_user)
 
 
-@ai_router.put("/providers/{slug}", status_code=status.HTTP_201_CREATED)
+@ai_router.put("/providers/{provider_id}", status_code=status.HTTP_201_CREATED)
 async def connect_provider(
     db: db_dependency,
     current_user: user_dependency,
     connect_provider_request: ConnectAIProviderRequest,
-    slug: str,
+    provider_id: int,
 ):
-    await ai_service.connect_provider(db, current_user, connect_provider_request, slug)
+    await ai_service.connect_provider(
+        db, current_user, connect_provider_request, provider_id
+    )
+
+
+@ai_router.delete("/providers/{provider_id}", status_code=status.HTTP_200_OK)
+async def disconnect_provider(
+    db: db_dependency,
+    current_user: user_dependency,
+    provider_id: int,
+):
+    await ai_service.disconnect_provider(db, current_user, provider_id)

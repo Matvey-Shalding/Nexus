@@ -1,4 +1,4 @@
-import { GetProviderResponse } from '../types/Provider';
+import { GetProviderResponse } from '../../types/Provider';
 import { axiosInstance } from '@/shared/config';
 import { ApiRoutes } from '@/shared/config/routes';
 

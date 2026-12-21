@@ -89,7 +89,7 @@ class InvalidTaskId(NotFoundError):
         super().__init__("Such task does not exist.")
 
 
-class InvalidProviderSlug(NotFoundError):
+class InvalidProviderId(NotFoundError):
     def __init__(self):
         super().__init__("Such provider does not exist")
 

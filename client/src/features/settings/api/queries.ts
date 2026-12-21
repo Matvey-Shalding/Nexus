@@ -1,9 +1,9 @@
-import { getAccount } from './getAccount';
-import { getProviders } from './getProviders';
+import { getProviders } from './providers/getProviders';
+import { getTelegramAccount } from './telegram/getTelegramAccount';
 import { queryOptions } from '@tanstack/react-query';
 
-export const accountOptions = () => {
-	return queryOptions({ queryKey: ['account'], queryFn: getAccount });
+export const telegramAccountOptions = () => {
+	return queryOptions({ queryKey: ['account'], queryFn: getTelegramAccount });
 };
 
 export const providerOptions = () => {

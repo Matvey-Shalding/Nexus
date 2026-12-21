@@ -1,4 +1,7 @@
-from app.error import InvalidConnectProviderRequest, InvalidProviderSlug
+from app.error import (
+    InvalidConnectProviderRequest,
+    InvalidProviderId,
+)
 from app.models import User, UserProvider
 from app.schemas.ai_provider import ConnectAIProviderRequest
 from repositories.ai import AIRepository
@@ -14,17 +17,22 @@ class AIService:
     async def get_providers(self, db: AsyncSession, user: User):
         return await self.ai_repository.get_providers(db, user.id)
 
+    async def disconnect_provider(self, db: AsyncSession, user: User, provider_id: int):
+        await self.ai_repository.delete_provider(db, user.id, provider_id)
+
+        await db.commit()
+
     async def connect_provider(
         self,
         db: AsyncSession,
         user: User,
         connect_provider_request: ConnectAIProviderRequest,
-        slug: str,
+        provider_id: int,
     ):
-        ai_provider = await self.ai_repository.get_provider(db, slug)
+        ai_provider = await self.ai_repository.get_provider(db, provider_id)
 
         if ai_provider is None:
-            raise InvalidProviderSlug()
+            raise InvalidProviderId()
 
         request = connect_provider_request.model_dump(exclude_unset=True)
 
@@ -51,9 +59,9 @@ class AIService:
             model=request.get("default_model"),
             key_hint=key_hint,
             user_id=user.id,
-            provider_id=ai_provider.id,
+            provider_id=provider_id,
         )
 
-        await self.ai_repository.add_provider(db, user_provider)
+        self.ai_repository.add_provider(db, user_provider)
 
         await db.commit()

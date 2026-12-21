@@ -20,7 +20,7 @@ class GetAIProvidersResponse(BaseModel):
 
     name: str
 
-    slug: str
+    id: int
 
     description: str
 
