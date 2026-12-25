@@ -64,6 +64,16 @@ class MissingAPIKey(ValidationError):
         super().__init__("Api key is missing")
 
 
+class MissingBaseURL(ValidationError):
+    def __init__(self):
+        super().__init__("Base url is missing")
+
+
+class MissingModel(ValidationError):
+    def __init__(self):
+        super().__init__("Model is missing")
+
+
 class InvalidBotId(UnauthorizedError):
     def __init__(self):
         super().__init__("Invalid bot id.")

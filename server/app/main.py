@@ -23,7 +23,7 @@ async def lifespan(app: FastAPI):
     async with engine.connect() as conn:
         await conn.execute(text("SELECT 1"))
 
-    async with httpx2.AsyncClient() as client:
+    async with httpx2.AsyncClient(timeout=10) as client:
         app.state.http_client = client
         yield
 
