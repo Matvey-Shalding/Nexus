@@ -3,46 +3,97 @@ from app.error import (
     InvalidProviderId,
 )
 from app.models import User, UserProvider
-from app.schemas.ai_provider import ConnectAIProviderRequest
+from app.schemas.ai_provider import (
+    ConnectAIProviderRequest,
+    ProviderConfig,
+    TestConnectionResponse,
+)
+from httpx2 import AsyncClient
 from repositories.ai import AIRepository
-from services.encrypt import EncryptService
+from services.adapter.ai_adapter import AIAdapter
+from services.adapter.factory import get_adapter_by_slug
+from services.encrypt.encrypt import EncryptService
 from sqlalchemy.ext.asyncio import AsyncSession
 
 
 class AIService:
-    ai_repository = AIRepository()
+    ai_repository: AIRepository
 
-    encrypt_service = EncryptService()
+    encrypt_service: EncryptService
 
-    async def get_providers(self, db: AsyncSession, user: User):
-        return await self.ai_repository.get_providers(db, user.id)
+    httpx_client: AsyncClient
 
-    async def disconnect_provider(self, db: AsyncSession, user: User, provider_id: int):
-        await self.ai_repository.delete_provider(db, user.id, provider_id)
+    db: AsyncSession
 
-        await db.commit()
+    def __init__(
+        self,
+        ai_repository: AIRepository,
+        encrypt_service: EncryptService,
+        httpx_client: AsyncClient,
+        db: AsyncSession,
+    ) -> None:
+        self.ai_repository = ai_repository
+        self.encrypt_service = encrypt_service
+        self.httpx_client = httpx_client
+        self.db = db
+
+    async def get_providers(self, user: User):
+        return await self.ai_repository.get_providers(user.id)
+
+    async def disconnect_provider(self, user: User, provider_id: int):
+        await self.ai_repository.delete_provider(user.id, provider_id)
+
+        await self.db.commit()
+
+    async def test_connection(
+        self, user: User, provider_id: int
+    ) -> TestConnectionResponse:
+        user_provider_config = await self.ai_repository.get_user_provider_config(
+            user.id, provider_id
+        )
+
+        if user_provider_config is None:
+            raise InvalidProviderId()
+
+        adapter: type[AIAdapter] | None = get_adapter_by_slug(user_provider_config.slug)
+
+        if not adapter:
+            raise InvalidProviderId()
+
+        decrypted_api_key: str | None = (
+            None
+            if not user_provider_config.encrypted_api_key
+            else self.encrypt_service.decrypt(user_provider_config.encrypted_api_key)
+        )
+
+        config: ProviderConfig = ProviderConfig(
+            base_url=user_provider_config.base_url,
+            model=user_provider_config.model,
+            api_key=decrypted_api_key,
+        )
+
+        return await adapter(config, self.httpx_client).test_connection()
 
     async def connect_provider(
         self,
-        db: AsyncSession,
         user: User,
         connect_provider_request: ConnectAIProviderRequest,
         provider_id: int,
     ):
-        ai_provider = await self.ai_repository.get_provider(db, provider_id)
+        ai_provider = await self.ai_repository.get_ai_provider(provider_id)
 
         if ai_provider is None:
             raise InvalidProviderId()
 
         request = connect_provider_request.model_dump(exclude_unset=True)
 
-        if ai_provider.requires_api_key and request.get("api_key") is None:
+        if ai_provider.requires_api_key and not request.get("api_key"):
             raise InvalidConnectProviderRequest()
 
-        if ai_provider.requires_base_url and request.get("base_url") is None:
+        if ai_provider.requires_base_url and not request.get("base_url"):
             raise InvalidConnectProviderRequest()
 
-        if ai_provider.requires_model_name and request.get("default_model") is None:
+        if ai_provider.requires_model_name and not request.get("default_model"):
             raise InvalidConnectProviderRequest()
 
         key_hint = None if not request.get("api_key") else request["api_key"][-6:]
@@ -62,6 +113,6 @@ class AIService:
             provider_id=provider_id,
         )
 
-        self.ai_repository.add_provider(db, user_provider)
+        self.ai_repository.add_provider(user_provider)
 
-        await db.commit()
+        await self.db.commit()

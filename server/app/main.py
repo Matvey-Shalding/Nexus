@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 
+import httpx2
 from api.routes.ai import ai_router
 from api.routes.auth import auth_router
 from api.routes.bot import bot_router
@@ -22,7 +23,9 @@ async def lifespan(app: FastAPI):
     async with engine.connect() as conn:
         await conn.execute(text("SELECT 1"))
 
-    yield
+    async with httpx2.AsyncClient() as client:
+        app.state.http_client = client
+        yield
 
     await engine.dispose()
 

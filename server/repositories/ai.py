@@ -1,35 +1,70 @@
 from app.models import AI_Provider, UserProvider
+from app.schemas.ai_provider import UserProviderConfig
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 
 class AIRepository:
-    async def get_providers(self, db: AsyncSession, user_id: int):
+    db: AsyncSession
+
+    def __init__(self, db: AsyncSession) -> None:
+        self.db = db
+
+    async def get_providers(self, user_id: int):
         stmt = select(AI_Provider).options(
             selectinload(
                 AI_Provider.user_providers.and_(UserProvider.user_id == user_id)
             )
         )
 
-        res = (await db.execute(stmt)).scalars().all()
+        res = (await self.db.execute(stmt)).scalars().all()
 
         return res
 
-    async def get_provider(
-        self, db: AsyncSession, provider_id: int
-    ) -> AI_Provider | None:
+    async def get_ai_provider(self, provider_id: int) -> AI_Provider | None:
         return (
-            await db.execute(select(AI_Provider).where(AI_Provider.id == provider_id))
+            await self.db.execute(
+                select(AI_Provider).where(AI_Provider.id == provider_id)
+            )
         ).scalar_one_or_none()
 
-    def add_provider(self, db: AsyncSession, provider: UserProvider) -> None:
-        db.add(provider)
+    async def get_user_provider_config(
+        self, user_id: int, provider_id: int
+    ) -> UserProviderConfig | None:
+        stmt = (
+            select(
+                AI_Provider.slug,
+                AI_Provider.default_model,
+                UserProvider.encrypted_api_key,
+                UserProvider.base_url,
+                UserProvider.model,
+            )
+            .join(UserProvider.provider)
+            .where(
+                UserProvider.id == provider_id,
+                UserProvider.user_id == user_id,
+            )
+        )
 
-    async def delete_provider(
-        self, db: AsyncSession, user_id: int, provider_id: int
-    ) -> None:
-        await db.execute(
+        result = await self.db.execute(stmt)
+        row = result.mappings().first()  # Use .mappings() for column selections
+
+        if not row:
+            return None
+
+        return UserProviderConfig(
+            slug=row["slug"],
+            model=row["model"] or row["default_model"],  # Clean fallback
+            encrypted_api_key=row["encrypted_api_key"],
+            base_url=row["base_url"],
+        )
+
+    def add_provider(self, provider: UserProvider) -> None:
+        self.db.add(provider)
+
+    async def delete_provider(self, user_id: int, provider_id: int) -> None:
+        await self.db.execute(
             delete(UserProvider).where(
                 UserProvider.user_id == user_id, UserProvider.provider_id == provider_id
             )

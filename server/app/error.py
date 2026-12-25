@@ -59,6 +59,11 @@ class NoLoginError(UnauthorizedError):
         super().__init__("User is not logged in.")
 
 
+class MissingAPIKey(ValidationError):
+    def __init__(self):
+        super().__init__("Api key is missing")
+
+
 class InvalidBotId(UnauthorizedError):
     def __init__(self):
         super().__init__("Invalid bot id.")

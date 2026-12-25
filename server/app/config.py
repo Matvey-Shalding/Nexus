@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     CORS_ORIGINS: list[str] = ["http://localhost:3000"]
     REFRESH_TOKEN_EXPIRE_SECONDS: int = 2592000  # 30 days
     ACCESS_TOKEN_EXPIRE_MINS: int = 20
+    GEMINI_BASE_URL: str | None = None
 
 
 settings = Settings()  # type: ignore

@@ -1,8 +1,9 @@
 from app.config import settings
 from cryptography.fernet import Fernet
+from services.encrypt.encrypt import EncryptService
 
 
-class EncryptService:
+class FernetEncryptService(EncryptService):
     fernet: Fernet
 
     def __init__(self) -> None:
