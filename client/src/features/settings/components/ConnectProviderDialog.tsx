@@ -1,7 +1,7 @@
 'use client';
 
 import { useConnectProvider } from '../hooks/useConnectProvider';
-import { Input } from '@/shared/components/Input';
+import { ControlledInput } from '@/shared/components/ControlledInput';
 import { Button } from '@/shared/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/shared/ui/dialog';
 
@@ -26,7 +26,13 @@ export function ConnectProviderDialog({
 	requires_base_url,
 	requires_model_name,
 }: Props) {
-	const { connectProvider, isPending, config, setConfig, reset } = useConnectProvider(handleOpenChange, id);
+	const { connectProvider, handleSubmit, control, isSubmitting, reset } = useConnectProvider(
+		handleOpenChange,
+		id,
+		requires_api_key,
+		requires_base_url,
+		requires_model_name,
+	);
 
 	return (
 		<Dialog
@@ -40,46 +46,47 @@ export function ConnectProviderDialog({
 				</DialogHeader>
 
 				<form
-					onSubmit={e => {
-						e.preventDefault();
-						connectProvider(config);
-					}}
+					onSubmit={handleSubmit(data => connectProvider(data))}
 					className="space-y-4"
 				>
 					{requires_api_key && (
-						<Input
-							required
+						<ControlledInput
 							autoComplete="off"
-							placeholder="Paste your API key"
-							value={config?.api_key}
-							onChange={e => setConfig(prev => ({ ...prev, api_key: e.target.value }))}
+							autoFocus
+							fieldName="api_key"
+							control={control}
 							label="API key"
+							placeholder="Paste your API key"
 							showVisibilityToggle
 						/>
 					)}
 
 					{requires_base_url && (
-						<Input
-							type="url"
-							placeholder="http://localhost:11434"
-							value={config?.base_url}
-							onChange={e => setConfig(prev => ({ ...prev, base_url: e.target.value }))}
+						<ControlledInput
+							autoComplete="off"
+							autoFocus
+							fieldName="base_url"
+							control={control}
 							label="Base URL"
+							placeholder="http://localhost:11434"
+							type="url"
 						/>
 					)}
 
 					{requires_model_name && (
-						<Input
-							label="Model"
+						<ControlledInput
+							autoComplete="off"
+							autoFocus
+							fieldName="default_model"
+							control={control}
+							label="Base URL"
 							placeholder="Enter model name"
-							value={config?.default_model}
-							onChange={e => setConfig(prev => ({ ...prev, default_model: e.target.value }))}
 						/>
 					)}
 
 					<DialogFooter className="pt-2">
 						<Button
-							disabled={isPending}
+							disabled={isSubmitting}
 							type="button"
 							variant="secondary"
 							onClick={() => {
@@ -90,7 +97,7 @@ export function ConnectProviderDialog({
 							Cancel
 						</Button>
 						<Button
-							disabled={isPending}
+							disabled={isSubmitting}
 							type="submit"
 						>
 							Save

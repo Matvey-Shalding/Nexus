@@ -1,6 +1,5 @@
-import z from 'zod';
-
 import { EMAIL_REGEXP } from './config';
+import z from 'zod';
 
 export const loginSchema = z.object({
 	email: z.string('Email is required').refine(value => EMAIL_REGEXP.test(value), {

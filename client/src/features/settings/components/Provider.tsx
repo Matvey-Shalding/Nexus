@@ -1,8 +1,10 @@
 import { useDisconnectProvider } from '../hooks/useDisconnectProvider';
 import { IProvider } from '../types/Provider';
 import { ConnectProviderDialog } from './ConnectProviderDialog';
+import { TestConnectionDialog } from './TestConnectionDialog';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
+import { useState } from 'react';
 
 export function Provider({
 	name,
@@ -22,6 +24,8 @@ export function Provider({
 		disconnectProvider: disconnect,
 		isPending,
 	} = useDisconnectProvider(user_providers, id);
+
+	const [isOpen, setIsOpen] = useState<boolean>(false);
 
 	return (
 		<>
@@ -72,6 +76,7 @@ export function Provider({
 						{isConnected ? (
 							<>
 								<Button
+									onClick={() => setIsOpen(true)}
 									type="button"
 									variant="outline"
 								>
@@ -97,7 +102,15 @@ export function Provider({
 					</div>
 				</div>
 			</div>
-
+			{isConnected && (
+				<TestConnectionDialog
+					providerId={user_providers[0].id}
+					name={name}
+					iconPath={icon_path}
+					isOpen={isOpen}
+					setIsOpen={setIsOpen}
+				/>
+			)}
 			<ConnectProviderDialog
 				isDialogOpen={isDialogOpen}
 				handleOpenChange={setIsDialogOpen}

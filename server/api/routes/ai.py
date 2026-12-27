@@ -43,7 +43,7 @@ async def disconnect_provider(
     await ai_service.disconnect_provider(current_user, provider_id)
 
 
-@ai_router.get(
+@ai_router.post(
     "/providers/{provider_id}/test-connection",
     status_code=status.HTTP_200_OK,
     response_model=TestConnectionResponse,

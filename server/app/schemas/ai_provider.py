@@ -12,6 +12,7 @@ class ConnectAIProviderRequest(BaseModel):
 
 
 class UserProviderResponse(BaseModel):
+    id: int
     base_url: str | None
     model: str | None
     key_hint: str | None
