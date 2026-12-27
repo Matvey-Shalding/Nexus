@@ -1,37 +1,52 @@
+'use client';
+
 import { disconnectProvider } from '../api/providers/disconnectProvider';
-import { providerOptions } from '../api/queries';
+import { aiSettingsOptions, providerOptions } from '../api/queries';
 import { ProviderItem } from '../types/Provider';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
 export const useDisconnectProvider = (user_providers: ProviderItem[], id: number) => {
-	const isConnected = user_providers.length > 0;
 	const activeConfig = user_providers[0];
-	const keyHint = activeConfig?.key_hint;
+	const isConnected = Boolean(activeConfig);
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 
 	const queryClient = useQueryClient();
 
 	const { mutateAsync: disconnect, isPending } = useMutation({
-		mutationKey: [providerOptions().queryKey],
+		mutationKey: ['disconnect_provider', id],
 		mutationFn: () => {
 			const promise = disconnectProvider(id);
 
 			toast.promise(promise, {
 				loading: 'Disconnecting provider...',
-				success: 'Provider disconnected successfully!',
-				error: 'Something went wrong. Try again',
+				success: 'Provider disconnected',
+				error: (error: unknown) => {
+					if (error instanceof AxiosError && typeof error.response?.data?.detail === 'string') {
+						return error.response.data.detail;
+					}
+					return 'Failed to disconnect provider. Please try again.';
+				},
 			});
 
 			return promise;
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries({
-				queryKey: providerOptions().queryKey,
-			});
+			return Promise.all([
+				queryClient.invalidateQueries({ queryKey: providerOptions().queryKey }),
+				queryClient.invalidateQueries({ queryKey: aiSettingsOptions().queryKey }),
+			]);
 		},
 	});
 
-	return { isConnected, keyHint, isDialogOpen, setIsDialogOpen, disconnectProvider: disconnect, isPending };
+	return {
+		isConnected,
+		activeConfig,
+		isDialogOpen,
+		setIsDialogOpen,
+		disconnectProvider: disconnect,
+		isPending,
+	};
 };

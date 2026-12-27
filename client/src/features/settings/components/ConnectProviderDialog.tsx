@@ -26,7 +26,7 @@ export function ConnectProviderDialog({
 	requires_base_url,
 	requires_model_name,
 }: Props) {
-	const { connectProvider, handleSubmit, control, isSubmitting, reset } = useConnectProvider(
+	const { connectProvider, handleSubmit, control, isPending, reset } = useConnectProvider(
 		handleOpenChange,
 		id,
 		requires_api_key,
@@ -86,7 +86,7 @@ export function ConnectProviderDialog({
 
 					<DialogFooter className="pt-2">
 						<Button
-							disabled={isSubmitting}
+							disabled={isPending}
 							type="button"
 							variant="secondary"
 							onClick={() => {
@@ -97,7 +97,7 @@ export function ConnectProviderDialog({
 							Cancel
 						</Button>
 						<Button
-							disabled={isSubmitting}
+							disabled={isPending}
 							type="submit"
 						>
 							Save

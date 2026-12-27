@@ -119,6 +119,11 @@ class InvalidUpdateTaskRequest(ValidationError):
         super().__init__("Request for updating task can't be empty")
 
 
+class InvalidUpdateSettingsRequest(ValidationError):
+    def __init__(self):
+        super().__init__("Request for updating settings is invalid")
+
+
 class InvalidUpdateUserRequest(ValidationError):
     def __init__(self):
         super().__init__("Request for updating user can't be empty")

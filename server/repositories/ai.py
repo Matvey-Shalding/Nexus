@@ -1,6 +1,6 @@
 from app.models import AI_Provider, UserProvider
 from app.schemas.ai_provider import UserProviderConfig
-from sqlalchemy import delete, select
+from sqlalchemy import delete, exists, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -28,6 +28,17 @@ class AIRepository:
                 select(AI_Provider).where(AI_Provider.id == provider_id)
             )
         ).scalar_one_or_none()
+
+    async def get_user_provider(self, user_id: int, provider_id: int) -> bool:
+        return (
+            await self.db.execute(
+                select(
+                    exists().where(
+                        UserProvider.user_id == user_id, UserProvider.id == provider_id
+                    )
+                )
+            )
+        ).scalar_one()
 
     async def get_user_provider_config(
         self, user_id: int, provider_id: int

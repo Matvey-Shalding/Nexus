@@ -4,6 +4,7 @@ import httpx2
 from api.routes.ai import ai_router
 from api.routes.auth import auth_router
 from api.routes.bot import bot_router
+from api.routes.settings import settings_router
 from api.routes.tasks import tasks_router
 from api.routes.telegram import telegram_router
 from api.routes.users import users_router
@@ -57,3 +58,4 @@ app.include_router(router=tasks_router)
 app.include_router(router=telegram_router)
 app.include_router(router=bot_router)
 app.include_router(router=ai_router)
+app.include_router(router=settings_router)

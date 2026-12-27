@@ -8,6 +8,7 @@ from app.error import (
     AuthError,
     DuplicateEmailError,
 )
+from app.models import Settings
 from app.models.refresh_token import RefreshToken
 from app.models.user import User
 from app.schemas.user import CreateUserRequest
@@ -41,6 +42,7 @@ class AuthService:
             name=create_user_request.name,
             hashed_password=hashed_password,
             email=create_user_request.email,
+            settings=Settings(),
         )
 
         self.user_repository.add_user(db, user)

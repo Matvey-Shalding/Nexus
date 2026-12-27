@@ -10,6 +10,7 @@ from app.schemas.ai_provider import (
 )
 from httpx2 import AsyncClient
 from repositories.ai import AIRepository
+from repositories.settings import SettingsRepository
 from services.adapter.ai_adapter import AIAdapter
 from services.adapter.factory import get_adapter_by_slug
 from services.encrypt.encrypt import EncryptService
@@ -42,6 +43,18 @@ class AIService:
 
     async def disconnect_provider(self, user: User, provider_id: int):
         await self.ai_repository.delete_provider(user.id, provider_id)
+
+        await self.db.flush()
+
+        settings = await SettingsRepository().get_by_id(self.db, user.id)
+
+        if not settings.default_user_provider_id:
+            providers = await self.ai_repository.get_providers(user.id)
+
+            for provider in providers:
+                if len(provider.user_providers):
+                    settings.default_user_provider = provider.user_providers[0]
+                    break
 
         await self.db.commit()
 
@@ -114,5 +127,10 @@ class AIService:
         )
 
         self.ai_repository.add_provider(user_provider)
+
+        settings = await SettingsRepository().get_by_id(self.db, user.id)
+
+        if not settings.default_user_provider_id:
+            settings.default_user_provider = user_provider
 
         await self.db.commit()

@@ -31,4 +31,6 @@ export const ApiRoutes = {
 	LINK: '/telegram/link',
 	ACCOUNT: '/telegram/account',
 	PROVIDERS: '/ai/providers',
+	SETTINGS: '/settings',
+	AI_SETTINGS: '/settings/ai',
 } as const;
