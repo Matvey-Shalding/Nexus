@@ -1,14 +1,15 @@
 from contextlib import asynccontextmanager
 
 import httpx2
-from api.routes.ai import ai_router
-from api.routes.auth import auth_router
-from api.routes.bot import bot_router
-from api.routes.settings import settings_router
-from api.routes.tasks import tasks_router
-from api.routes.telegram import telegram_router
-from api.routes.users import users_router
-from app.database import engine
+from app.core.config import settings
+from app.core.database import engine
+from app.modules.ai.router import ai_router
+from app.modules.auth.router import auth_router
+from app.modules.bot.router import bot_router
+from app.modules.settings.router import settings_router
+from app.modules.tasks.router import tasks_router
+from app.modules.telegram.router import telegram_router
+from app.modules.users.router import users_router
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -39,14 +40,9 @@ async def health():
     return {"status": "ok"}
 
 
-origins = [
-    "http://localhost:3000",
-    "http://45.138.25.80:3000",
-]
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,
+    allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

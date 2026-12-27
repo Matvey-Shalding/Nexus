@@ -64,7 +64,7 @@ export function ConnectProviderDialog({
 					{requires_base_url && (
 						<ControlledInput
 							autoComplete="off"
-							autoFocus
+							autoFocus={!requires_api_key}
 							fieldName="base_url"
 							control={control}
 							label="Base URL"
@@ -76,10 +76,10 @@ export function ConnectProviderDialog({
 					{requires_model_name && (
 						<ControlledInput
 							autoComplete="off"
-							autoFocus
+							autoFocus={!requires_api_key && !requires_base_url}
 							fieldName="default_model"
 							control={control}
-							label="Base URL"
+							label="Model name"
 							placeholder="Enter model name"
 						/>
 					)}

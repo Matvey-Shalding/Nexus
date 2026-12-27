@@ -1,8 +1,8 @@
 import asyncio
 from typing import Any
 
-from app.database import SessionLocal, engine
-from app.models.ai_provider import AI_Provider
+from app.core.database import SessionLocal, engine
+from app.modules.ai.models import AI_Provider
 from sqlalchemy.dialects.postgresql import insert
 
 PROVIDERS: list[dict[str, Any]] = [
